@@ -1,0 +1,1323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Dashboard - {{ business_name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding: 1.5rem;
+            color: #1a202c;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 1.5rem;
+            text-align: center;
+            border: 1px solid #e2e8f0;
+        }
+
+        .header h1 {
+            color: #1a202c;
+            font-size: 1.75rem;
+            font-weight: 700;
+            margin-bottom: 0.25rem;
+            letter-spacing: -0.5px;
+        }
+
+        .header p {
+            color: #718096;
+            font-size: 0.875rem;
+            font-weight: 500;
+        }
+
+        .alert {
+            padding: 1rem 1.5rem;
+            border-radius: 10px;
+            margin-bottom: 1.5rem;
+            font-weight: 600;
+            border: 1px solid;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-color: #4caf50;
+        }
+
+        .alert-info {
+            background: #e3f2fd;
+            color: #1565c0;
+            border-color: #2196f3;
+        }
+
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border-color: #e53e3e;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+            align-items: center;
+        }
+
+        .nav-btn {
+            background: white;
+            border: 1px solid #e2e8f0;
+            color: #4a5568;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+            text-align: center;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-1px);
+            border-color: #00897b;
+            box-shadow: 0 2px 8px rgba(0, 137, 123, 0.15);
+            color: #00897b;
+        }
+
+        .nav-btn.active {
+            background: #00897b;
+            border-color: #00897b;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0, 137, 123, 0.25);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .stat-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+            border-color: #00897b;
+        }
+
+        .stat-card .label {
+            color: #718096;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 0.75rem;
+        }
+
+        .stat-card .value {
+            color: #1a202c;
+            font-size: 1.875rem;
+            font-weight: 800;
+            font-family: 'Inter', monospace;
+            line-height: 1;
+        }
+
+        .stat-card .value.positive {
+            color: #00897b;
+        }
+
+        .stat-card .value.negative {
+            color: #e53e3e;
+        }
+
+        .leaderboard-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 1.5rem;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            margin-bottom: 1.5rem;
+        }
+
+        .leaderboard-card h2 {
+            color: #1a202c;
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            text-align: center;
+        }
+
+        .leaderboard-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.625rem;
+        }
+
+        .leaderboard-item {
+            display: grid;
+            grid-template-columns: 45px 1fr auto;
+            gap: 1rem;
+            align-items: center;
+            padding: 0.875rem 1rem;
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            transition: all 0.2s;
+            cursor: pointer;
+        }
+
+        .leaderboard-item:hover {
+            background: white;
+            border-color: #00897b;
+            transform: translateX(4px);
+            box-shadow: 0 2px 8px rgba(0, 137, 123, 0.1);
+        }
+
+        .rank-badge {
+            font-size: 1.25rem;
+            font-weight: 700;
+            text-align: center;
+            color: #1a202c;
+        }
+
+        .employee-name {
+            font-weight: 600;
+            font-size: 0.9375rem;
+            color: #1a202c;
+        }
+
+        .employee-stats {
+            font-size: 0.75rem;
+            color: #718096;
+            margin-top: 0.125rem;
+            font-weight: 500;
+        }
+
+        .employee-pl {
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'Inter', monospace;
+            text-align: right;
+        }
+
+        .employee-pl.positive {
+            color: #00897b;
+        }
+
+        .employee-pl.negative {
+            color: #e53e3e;
+        }
+
+        .archive-card {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+
+        .archive-card h2 {
+            color: #1a202c;
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 1.5rem;
+        }
+
+        .archive-actions {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            align-items: center;
+        }
+
+        .archive-actions p {
+            color: #78909c;
+        }
+
+        .archive-form {
+            display: flex;
+            gap: 1rem;
+            align-items: end;
+            flex-wrap: wrap;
+        }
+
+        .form-group {
+            flex: 1;
+            min-width: 200px;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #78909c;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            background: white;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            color: #1a202c;
+            font-size: 0.9375rem;
+            transition: all 0.2s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #00897b;
+            box-shadow: 0 0 0 3px rgba(0, 137, 123, 0.1);
+        }
+
+        .btn-archive, .btn-view-archive {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-size: 0.9375rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .btn-archive {
+            background: #00897b;
+            color: white;
+            box-shadow: 0 2px 8px rgba(0, 137, 123, 0.25);
+        }
+
+        .btn-archive:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 137, 123, 0.35);
+            background: #00695c;
+        }
+
+        .btn-view-archive {
+            background: #f7fafc;
+            color: #4a5568;
+            text-decoration: none;
+            display: inline-block;
+            border: 1px solid #e2e8f0;
+        }
+
+        .btn-view-archive:hover {
+            background: #e2e8f0;
+            transform: translateY(-2px);
+            border-color: #cbd5e0;
+        }
+
+        .warning-text {
+            color: #f57c00;
+            font-size: 0.875rem;
+            margin-top: 1rem;
+            padding: 1rem;
+            background: rgba(255, 152, 0, 0.1);
+            border-radius: 8px;
+            border-left: 4px solid #f57c00;
+            font-weight: 500;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 4rem 2rem;
+            color: #78909c;
+        }
+
+        .empty-state h3 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            color: #546e7a;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border: 1px solid #e2e8f0;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid #e2e8f0;
+        }
+
+        .modal-header h2 {
+            color: #1a202c;
+            font-size: 1.5rem;
+            font-weight: 700;
+        }
+
+        .btn-close {
+            background: #fee;
+            color: #e53e3e;
+            border: 1px solid #fcc;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-close:hover {
+            background: #fcc;
+        }
+
+        .shift-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+        }
+
+        .shift-item {
+            background: rgba(96, 125, 139, 0.05);
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid rgba(96, 125, 139, 0.1);
+            display: grid;
+            grid-template-columns: 1fr auto;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .shift-date {
+            color: #546e7a;
+            font-weight: 600;
+        }
+
+        .shift-pl {
+            font-weight: 800;
+            font-size: 1.125rem;
+        }
+
+        .shift-pl.positive {
+            color: #00897b;
+        }
+
+        .shift-pl.negative {
+            color: #e57373;
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 0.75rem;
+            }
+
+            .header {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 1.4rem;
+            }
+
+            .stat-card .value {
+                font-size: 1.6rem;
+            }
+
+            .nav-buttons {
+                display: flex;
+                flex-wrap: wrap;
+                gap: 0.4rem;
+                margin-bottom: 1rem;
+            }
+
+            .nav-btn {
+                font-size: 0.75rem;
+                padding: 0.4rem 0.7rem;
+            }
+
+            .leaderboard-item {
+                grid-template-columns: 50px 1fr;
+                gap: 1rem;
+            }
+
+            .employee-pl {
+                grid-column: 2;
+                text-align: left;
+                margin-top: 0.5rem;
+            }
+
+            .filter-form {
+                flex-direction: column;
+                gap: 0.5rem;
+            }
+
+            .filter-form input[type="date"] {
+                width: 100%;
+                font-size: 16px;
+            }
+        }
+
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: rgba(96, 125, 139, 0.1);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: rgba(0, 150, 136, 0.3);
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: rgba(0, 150, 136, 0.5);
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h1>{{ business_name }}</h1>
+                    <p>Dashboard Overview</p>
+                </div>
+                {% if user_role != 'owner' %}
+                <a href="{{ url_for('login_page') }}" style="background: linear-gradient(135deg, #FF9800 0%, #F57C00 100%); color: white; padding: 0.75rem 1.5rem; border-radius: 8px; text-decoration: none; font-weight: 700; font-size: 0.875rem; box-shadow: 0 2px 8px rgba(255, 152, 0, 0.3); display: flex; align-items: center; gap: 0.5rem;">
+                    <span>👑</span> Owner Login
+                </a>
+                {% endif %}
+            </div>
+        </div>
+
+        <!-- Owner Mode & Active Shift - Compact -->
+        <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem; flex-wrap: wrap;">
+            {% if user_role == 'owner' %}
+            <div style="background: #FF9800; color: white; padding: 0.5rem 1rem; border-radius: 8px; display: flex; align-items: center; gap: 0.5rem; flex: 1; min-width: 200px;">
+                <span style="font-size: 1.125rem;">👑</span>
+                <span style="font-size: 0.8125rem; font-weight: 600;">Owner Mode</span>
+                <div style="display: flex; gap: 0.5rem; margin-left: auto;">
+                    <button onclick="openChangePasswordModal()" style="background: rgba(255, 255, 255, 0.25); color: white; padding: 0.25rem 0.75rem; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 0.6875rem; transition: all 0.2s;">🔑 Change Password</button>
+                    <form method="POST" action="{{ url_for('logout_api') }}" style="margin: 0;">
+                        <button type="submit" style="background: rgba(255, 255, 255, 0.25); color: white; padding: 0.25rem 0.75rem; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 5px; cursor: pointer; font-weight: 600; font-size: 0.6875rem; transition: all 0.2s;">Logout</button>
+                    </form>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if active_shift %}
+            <div style="background: #4CAF50; color: white; padding: 0.5rem 1rem; border-radius: 8px; display: flex; align-items: center; gap: 0.75rem; flex: 2; min-width: 300px;">
+                <div style="display: flex; align-items: center; gap: 0.5rem; flex: 1;">
+                    <span style="font-size: 1.125rem;">🟢</span>
+                    <div>
+                        <div style="font-size: 0.8125rem; font-weight: 700;">{{ active_shift.employee_name }}</div>
+                        <div style="font-size: 0.6875rem; opacity: 0.9;">{{ active_shift.start_time | dual_tz }}</div>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 0.5rem;">
+                    <a href="{{ url_for('open_shift_page') }}" style="background: rgba(255, 255, 255, 0.95); color: #4CAF50; padding: 0.375rem 0.875rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.75rem; white-space: nowrap;">Open</a>
+                    <form method="POST" action="{{ url_for('cancel_shift_api') }}" style="margin: 0;" onsubmit="return confirm('Are you sure you want to cancel this shift?');">
+                        <input type="hidden" name="active_shift_id" value="{{ active_shift.id }}">
+                        <button type="submit" style="background: rgba(255, 255, 255, 0.25); color: white; padding: 0.375rem 0.875rem; border: 1px solid rgba(255, 255, 255, 0.5); border-radius: 6px; cursor: pointer; font-weight: 600; font-size: 0.75rem; white-space: nowrap;">Cancel</button>
+                    </form>
+                </div>
+            </div>
+            {% else %}
+            <div style="background: white; border: 1px solid #e2e8f0; padding: 0.5rem 1rem; border-radius: 8px; display: flex; align-items: center; gap: 0.75rem; flex: 2; min-width: 300px;">
+                <span style="color: #718096; font-size: 0.8125rem; font-weight: 500;">No active shift</span>
+                <a href="{{ url_for('sign_in_page') }}" style="background: #00897b; color: white; padding: 0.375rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; font-size: 0.75rem; margin-left: auto; white-space: nowrap;">Sign In</a>
+            </div>
+            {% endif %}
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% if alerts %}
+        <div style="margin-bottom: 2rem;">
+            {% for alert in alerts %}
+            <div class="alert alert-{{ alert.type }}">{{ alert.message }}</div>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <!-- Date Filter -->
+        <div style="background: white; padding: 1rem 1.5rem; border-radius: 10px; margin-bottom: 1.5rem; border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);">
+            <form id="dateFilterForm" method="GET" action="/" style="display: flex; align-items: center; gap: 1rem; flex-wrap: wrap;">
+                <label style="font-weight: 600; color: #1a202c; font-size: 0.875rem;">📅 Date Range:</label>
+                <div style="display: flex; gap: 0.5rem; align-items: center;">
+                    <input type="date" name="start_date" id="startDate" value="{{ start_date }}" class="date-input">
+                    <span style="color: #718096; font-weight: 500; font-size: 0.875rem;">to</span>
+                    <input type="date" name="end_date" id="endDate" value="{{ end_date }}" class="date-input">
+                </div>
+                <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
+                    <button type="button" onclick="setQuickRange(1)" class="quick-btn">Today</button>
+                    <button type="button" onclick="setQuickRange(3)" class="quick-btn">3d</button>
+                    <button type="button" onclick="setQuickRange(7)" class="quick-btn">7d</button>
+                    <button type="button" onclick="setQuickRange(14)" class="quick-btn">14d</button>
+                    <button type="button" onclick="setQuickRange(30)" class="quick-btn">30d</button>
+                </div>
+                <button type="submit" class="update-btn">Update</button>
+            </form>
+        </div>
+
+        <style>
+        .date-input {
+            padding: 0.5rem 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 6px;
+            font-weight: 500;
+            background: white;
+            color: #1a202c;
+            font-size: 0.8125rem;
+            transition: all 0.2s;
+        }
+        .date-input:focus {
+            outline: none;
+            border-color: #00897b;
+            box-shadow: 0 0 0 3px rgba(0, 137, 123, 0.1);
+        }
+        .quick-btn {
+            background: #f7fafc;
+            color: #4a5568;
+            border: 1px solid #e2e8f0;
+            padding: 0.375rem 0.75rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.75rem;
+            transition: all 0.2s;
+        }
+        .quick-btn:hover {
+            background: #e2e8f0;
+            border-color: #cbd5e0;
+        }
+        .update-btn {
+            background: #00897b;
+            color: white;
+            border: none;
+            padding: 0.5rem 1.25rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.8125rem;
+            transition: all 0.2s;
+            box-shadow: 0 1px 3px rgba(0, 137, 123, 0.25);
+        }
+        .update-btn:hover {
+            background: #00695c;
+            box-shadow: 0 2px 6px rgba(0, 137, 123, 0.35);
+        }
+        </style>
+
+        <script>
+        function setQuickRange(days) {
+            const today = new Date();
+            const startDate = new Date(today);
+            startDate.setDate(today.getDate() - days + 1);
+            
+            document.getElementById('startDate').value = startDate.toISOString().split('T')[0];
+            document.getElementById('endDate').value = today.toISOString().split('T')[0];
+            document.getElementById('dateFilterForm').submit();
+        }
+        </script>
+
+        <div class="nav-buttons">
+            <a href="/" class="nav-btn active">Dashboard</a>
+            <a href="/entry" class="nav-btn">New Entry</a>
+            <a href="/history" class="nav-btn">History</a>
+            <a href="/customers" class="nav-btn">Customers</a>
+            <a href="/admin/activity-logs" class="nav-btn">Activity Logs</a>
+            {% if user_role == 'owner' %}
+            <a href="/analytics" class="nav-btn">Analytics</a>
+            <a href="/money" class="nav-btn">Money</a>
+            <a href="/admin/employees" class="nav-btn">Employees</a>
+            {% endif %}
+        </div>
+
+        <!-- Quick Stats Overview -->
+        <div class="stats-grid">
+            {% if stats.get('total_pl') is not none %}
+            <div class="stat-card">
+                <div class="label">Total P/L</div>
+                <div class="value {% if stats.total_pl >= 0 %}positive{% else %}negative{% endif %}">
+                    ${{ "%.2f"|format(stats.total_pl) }}
+                </div>
+            </div>
+            {% endif %}
+
+            <div class="stat-card">
+                <div class="label">Total Shifts</div>
+                <div class="value">{{ stats.total_shifts }}</div>
+            </div>
+
+            {% if stats.get('avg_pl') is not none %}
+            <div class="stat-card">
+                <div class="label">Average per Shift</div>
+                <div class="value {% if stats.avg_pl >= 0 %}positive{% else %}negative{% endif %}">
+                    ${{ "%.2f"|format(stats.avg_pl) }}
+                </div>
+            </div>
+            {% endif %}
+
+            <a href="/customers" style="text-decoration: none;">
+                <div class="stat-card">
+                    <div class="label">Total Customers</div>
+                    <div class="value">{{ stats.total_customers }}</div>
+                </div>
+            </a>
+        </div>
+
+        <!-- Financial Summary (Owner Only) -->
+        {% if stats.get('total_sales') is not none and stats.total_shifts > 0 %}
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+            <div style="background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.6); padding: 1rem; border-radius: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0, 150, 136, 0.06);">
+                <div style="color: #78909c; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Total Sales</div>
+                <div style="color: #10b981; font-size: 1.25rem; font-weight: 800; font-family: 'Inter', monospace;">${{ "%.2f"|format(stats.total_sales) }}</div>
+            </div>
+            <div style="background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.6); padding: 1rem; border-radius: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0, 150, 136, 0.06);">
+                <div style="color: #78909c; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Total Refunds</div>
+                <div style="color: #ef4444; font-size: 1.25rem; font-weight: 800; font-family: 'Inter', monospace;">${{ "%.2f"|format(stats.total_refunds) }}</div>
+            </div>
+            <div style="background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.6); padding: 1rem; border-radius: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0, 150, 136, 0.06);">
+                <div style="color: #78909c; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Total Promotions</div>
+                <div style="color: #ffa726; font-size: 1.25rem; font-weight: 800; font-family: 'Inter', monospace;">${{ "%.2f"|format(stats.total_promos) }}</div>
+            </div>
+            <div style="background: rgba(255, 255, 255, 0.9); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.6); padding: 1rem; border-radius: 10px; text-align: center; box-shadow: 0 2px 8px rgba(0, 150, 136, 0.06);">
+                <div style="color: #78909c; font-size: 0.6875rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Net Activity</div>
+                <div style="{% if (stats.total_sales - stats.total_refunds) >= 0 %}color: #00897b;{% else %}color: #e57373;{% endif %} font-size: 1.25rem; font-weight: 800; font-family: 'Inter', monospace;">${{ "%.2f"|format(stats.total_sales - stats.total_refunds) }}</div>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if stats.employee_leaderboard %}
+        <!-- Employee Shift Activity -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 1.25rem; margin-bottom: 2rem;">
+            {% for employee in stats.employee_leaderboard %}
+            <div class="leaderboard-card" style="cursor: pointer; transition: all 0.2s;" onclick="showEmployeeShifts('{{ employee.name }}')">
+                <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                    <div>
+                        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.375rem;">
+                            <span style="font-size: 1.5rem;">👤</span>
+                            <h3 style="color: #00695c; font-size: 1.125rem; font-weight: 700; margin: 0;">{{ employee.name }}</h3>
+                        </div>
+                        <div style="color: #78909c; font-size: 0.8125rem; font-weight: 600;">{{ employee.shift_count }} shifts completed</div>
+                    </div>
+                    <div style="text-align: right;">
+                        <div style="font-size: 0.6875rem; color: #78909c; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">Net P/L</div>
+                        <div style="font-size: 1.5rem; font-weight: 800; font-family: 'Inter', monospace; {% if employee.total_pl >= 0 %}color: #00897b;{% else %}color: #e57373;{% endif %}">
+                            ${{ "%.2f"|format(employee.total_pl) }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; padding-top: 1rem; border-top: 1px solid rgba(96, 125, 139, 0.15);">
+                    <div style="text-align: center; padding: 0.625rem; background: rgba(0, 150, 136, 0.05); border-radius: 6px;">
+                        <div style="font-size: 0.6875rem; color: #78909c; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">Avg/Shift</div>
+                        <div style="font-size: 1rem; font-weight: 700; font-family: 'Inter', monospace; {% if employee.avg_pl >= 0 %}color: #00897b;{% else %}color: #e57373;{% endif %}">
+                            ${{ "%.2f"|format(employee.avg_pl) }}
+                        </div>
+                    </div>
+                    <div style="text-align: center; padding: 0.625rem; background: rgba(0, 150, 136, 0.05); border-radius: 6px;">
+                        <div style="font-size: 0.6875rem; color: #78909c; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.25rem;">Customers</div>
+                        <div style="font-size: 1rem; font-weight: 700; color: #00695c;">
+                            {{ employee.customer_count }}
+                        </div>
+                    </div>
+                </div>
+                
+                <div style="margin-top: 0.75rem; text-align: center; padding: 0.5rem; background: rgba(0, 150, 136, 0.08); border-radius: 6px; font-size: 0.75rem; color: #00695c; font-weight: 600;">
+                    Click to view shift history →
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+
+        <!-- Recent Activity -->
+        {% if stats.recent_shifts %}
+        <div class="leaderboard-card">
+            <h2 style="margin-bottom: 1rem;">Recent Activity</h2>
+            <div style="display: flex; flex-direction: column; gap: 0.75rem;">
+                {% for shift in stats.recent_shifts %}
+                <a href="/results/{{ shift.id }}" style="text-decoration: none;">
+                    <div style="display: grid; grid-template-columns: auto 1fr auto; gap: 1rem; align-items: center; padding: 0.875rem 1rem; background: rgba(255, 255, 255, 0.6); border: 1px solid rgba(255, 255, 255, 0.6); border-radius: 8px; transition: all 0.2s; cursor: pointer;" onmouseover="this.style.background='rgba(255, 255, 255, 0.9)'; this.style.borderColor='rgba(0, 150, 136, 0.3)'; this.style.transform='translateX(4px)'; this.style.boxShadow='0 2px 8px rgba(0, 150, 136, 0.1)';" onmouseout="this.style.background='rgba(255, 255, 255, 0.6)'; this.style.borderColor='rgba(255, 255, 255, 0.6)'; this.style.transform='translateX(0)'; this.style.boxShadow='none';">
+                        <div style="font-size: 1.5rem;">
+                            {% if shift.pl >= 0 %}📈{% else %}📉{% endif %}
+                        </div>
+                        <div>
+                            <div style="font-weight: 700; color: #00695c; font-size: 0.9375rem;">{{ shift.employee }}</div>
+                            <div style="font-size: 0.75rem; color: #78909c; font-weight: 600;">{{ shift.date }}</div>
+                        </div>
+                        <div style="font-size: 1.125rem; font-weight: 800; font-family: 'Inter', monospace; {% if shift.pl >= 0 %}color: #00897b;{% else %}color: #e57373;{% endif %}">
+                            ${{ "%.2f"|format(shift.pl) }}
+                        </div>
+                    </div>
+                </a>
+                {% endfor %}
+            </div>
+        </div>
+        {% endif %}
+        {% else %}
+        <div class="leaderboard-card">
+            <div class="empty-state">
+                <h3>No data yet</h3>
+                <p>Start recording shifts to see activity</p>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- Employee Shift Performance Chart -->
+        {% if stats.shift_performance %}
+        <div class="leaderboard-card">
+            <h2>Shift Performance</h2>
+            <div style="position: relative; height: 350px;">
+                <canvas id="shiftPerformanceChart"></canvas>
+            </div>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Delete All Data Modal -->
+    <div id="deleteAllModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 style="color: #ef4444;">⚠️ Delete All Data</h2>
+                <button class="btn-close" onclick="closeDeleteAllModal()">✕</button>
+            </div>
+            <div style="padding: 1rem 0;">
+                <p style="color: #546e7a; margin-bottom: 1.5rem; font-weight: 600;">
+                    This will permanently delete ALL shifts, customers, and archives from the database. This action CANNOT be undone!
+                </p>
+                
+                <form method="POST" action="/admin/delete-all-data" onsubmit="return confirmDeleteAll();">
+                    <div style="margin-bottom: 1rem;">
+                        <label style="display: block; color: #546e7a; font-weight: 600; margin-bottom: 0.5rem;">Admin Password:</label>
+                        <input 
+                            type="password" 
+                            name="admin_password" 
+                            id="deleteAllPassword" 
+                            placeholder="Enter admin password" 
+                            required
+                            style="width: 100%; padding: 0.75rem; border: 2px solid rgba(239, 68, 68, 0.3); border-radius: 8px; font-size: 1rem;"
+                        >
+                    </div>
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; color: #546e7a; font-weight: 600; margin-bottom: 0.5rem;">Type "DELETE ALL DATA" to confirm:</label>
+                        <input 
+                            type="text" 
+                            name="confirm_delete" 
+                            id="confirmDeleteText" 
+                            placeholder="DELETE ALL DATA" 
+                            required
+                            style="width: 100%; padding: 0.75rem; border: 2px solid rgba(239, 68, 68, 0.3); border-radius: 8px; font-size: 1rem;"
+                        >
+                    </div>
+                    
+                    <div style="background: rgba(239, 68, 68, 0.1); padding: 1rem; border-radius: 8px; border-left: 4px solid #ef4444; margin-bottom: 1.5rem;">
+                        <strong style="color: #ef4444;">⚠️ Warning:</strong>
+                        <ul style="margin-top: 0.5rem; margin-left: 1.5rem; color: #546e7a;">
+                            <li>All shifts will be deleted</li>
+                            <li>All customer records will be deleted</li>
+                            <li>All archives will be deleted</li>
+                            <li>This action is PERMANENT</li>
+                        </ul>
+                    </div>
+                    
+                    <button type="submit" style="background: #ef4444; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer; width: 100%;">
+                        🗑️ Yes, Delete Everything
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Employee Shifts Modal -->
+    <div id="employeeModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="employeeName">Employee Shifts</h2>
+                <button class="btn-close" onclick="closeEmployeeModal()">✕</button>
+            </div>
+            <div id="employeeShifts" class="shift-list">
+                <!-- Shifts will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showEmployeeShifts(employeeName) {
+            document.getElementById('employeeName').textContent = employeeName + ' - Shift History';
+            document.getElementById('employeeModal').classList.add('active');
+            
+            // Fetch employee shifts
+            fetch(`/api/employee/${encodeURIComponent(employeeName)}/shifts`)
+                .then(response => response.json())
+                .then(data => {
+                    const container = document.getElementById('employeeShifts');
+                    container.innerHTML = '';
+                    
+                    if (data.shifts.length === 0) {
+                        container.innerHTML = '<p style="text-align: center; color: #78909c;">No shifts found</p>';
+                        return;
+                    }
+                    
+                    data.shifts.forEach(shift => {
+                        const item = document.createElement('div');
+                        item.className = 'shift-item';
+                        item.innerHTML = `
+                            <div class="shift-date">${shift.shift_date}</div>
+                            <div class="shift-pl ${shift.net_pl >= 0 ? 'positive' : 'negative'}">
+                                $${shift.net_pl.toFixed(2)}
+                            </div>
+                        `;
+                        container.appendChild(item);
+                    });
+                })
+                .catch(error => {
+                    console.error('Error fetching shifts:', error);
+                    document.getElementById('employeeShifts').innerHTML = '<p style="text-align: center; color: #e57373;">Error loading shifts</p>';
+                });
+        }
+
+        function closeEmployeeModal() {
+            document.getElementById('employeeModal').classList.remove('active');
+        }
+
+        document.getElementById('employeeModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeEmployeeModal();
+            }
+        });
+
+        function previewArchive() {
+            const startDate = document.getElementById('start_date').value;
+            const endDate = document.getElementById('end_date').value;
+            if (!startDate || !endDate) return;
+
+            fetch(`/api/archive/preview?start_date=${startDate}&end_date=${endDate}`)
+                .then(response => response.json())
+                .then(data => {
+                    const preview = document.getElementById('archivePreview');
+                    const previewText = document.getElementById('previewText');
+
+                    if (data.count === 0) {
+                        preview.style.display = 'none';
+                        return;
+                    }
+
+                    preview.style.display = 'block';
+                    previewText.innerHTML = `
+                        This will archive <strong>${data.count} shifts</strong> from 
+                        <strong>${data.oldest_date}</strong> to <strong>${data.newest_date}</strong><br>
+                        Employees: ${data.employees.join(', ')}
+                    `;
+
+                    // Update form submit to show confirmation
+                    document.getElementById('archiveForm').onsubmit = function() {
+                        return confirm(`Archive ${data.count} shifts from ${startDate} to ${endDate}?`);
+                    };
+                })
+                .catch(error => {
+                    console.error('Error previewing archive:', error);
+                });
+        }
+
+        // Add event listeners for date inputs
+        document.getElementById('start_date').addEventListener('change', previewArchive);
+        document.getElementById('end_date').addEventListener('change', previewArchive);
+
+        function showDeleteAllModal() {
+            document.getElementById('deleteAllModal').classList.add('active');
+        }
+
+        function closeDeleteAllModal() {
+            document.getElementById('deleteAllModal').classList.remove('active');
+            document.getElementById('deleteAllPassword').value = '';
+            document.getElementById('confirmDeleteText').value = '';
+        }
+
+        function confirmDeleteAll() {
+            const confirmText = document.getElementById('confirmDeleteText').value;
+            if (confirmText !== 'DELETE ALL DATA') {
+                alert('Please type exactly: DELETE ALL DATA');
+                return false;
+            }
+            return confirm('Are you absolutely sure? This will delete EVERYTHING and cannot be undone!');
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('deleteAllModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeleteAllModal();
+            }
+        });
+    </script>
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    
+    <script>
+        // Employee Shift Performance Chart
+        {% if stats.shift_performance %}
+        const shiftData = {{ stats.shift_performance | tojson }};
+        
+        // Group data by employee
+        const employeeData = {};
+        const allLabels = [];
+        
+        shiftData.forEach(shift => {
+            if (!employeeData[shift.employee]) {
+                employeeData[shift.employee] = {
+                    label: shift.employee,
+                    data: [],
+                    borderWidth: 2,
+                    tension: 0.3,
+                    fill: false
+                };
+            }
+            
+            const label = shift.date;
+            if (!allLabels.includes(label)) {
+                allLabels.push(label);
+            }
+        });
+        
+        // Sort labels chronologically
+        allLabels.sort();
+        
+        // Fill in data for each employee
+        Object.keys(employeeData).forEach(employee => {
+            const employeeShifts = shiftData.filter(s => s.employee === employee);
+            
+            allLabels.forEach(label => {
+                const shift = employeeShifts.find(s => s.date === label);
+                employeeData[employee].data.push(shift ? shift.pl : null);
+            });
+        });
+        
+        // Assign distinct colors to each employee
+        const colors = {
+            'John Smith': '#06b6d4',      // Cyan
+            'Sarah Johnson': '#f59e0b',   // Amber
+            'Mike Davis': '#10b981',      // Green
+            'Emily Wilson': '#8b5cf6'     // Purple
+        };
+        
+        // Fallback colors if more employees exist
+        const fallbackColors = ['#ef4444', '#ec4899', '#3b82f6', '#14b8a6'];
+        
+        Object.entries(employeeData).forEach(([employeeName, dataset], index) => {
+            const color = colors[employeeName] || fallbackColors[index % fallbackColors.length];
+            dataset.borderColor = color;
+            dataset.backgroundColor = color;
+            dataset.pointBackgroundColor = color;
+            dataset.pointBorderColor = '#fff';
+            dataset.pointBorderWidth = 2;
+            dataset.pointRadius = 4;
+            dataset.pointHoverRadius = 6;
+        });
+        
+        const ctx = document.getElementById('shiftPerformanceChart').getContext('2d');
+        new Chart(ctx, {
+            type: 'line',
+            data: {
+                labels: allLabels,
+                datasets: Object.values(employeeData)
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: true,
+                        position: 'top',
+                        labels: {
+                            font: {
+                                family: 'Inter',
+                                size: 12,
+                                weight: '600'
+                            },
+                            color: '#546e7a',
+                            padding: 15,
+                            usePointStyle: true,
+                            pointStyle: 'circle'
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(255, 255, 255, 0.95)',
+                        titleColor: '#00695c',
+                        bodyColor: '#546e7a',
+                        borderColor: 'rgba(0, 150, 136, 0.3)',
+                        borderWidth: 1,
+                        padding: 12,
+                        displayColors: true,
+                        callbacks: {
+                            label: function(context) {
+                                let label = context.dataset.label || '';
+                                if (label) {
+                                    label += ': ';
+                                }
+                                if (context.parsed.y !== null) {
+                                    label += '$' + context.parsed.y.toFixed(2);
+                                }
+                                return label;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Inter',
+                                size: 11,
+                                weight: '600'
+                            },
+                            color: '#78909c'
+                        }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(96, 125, 139, 0.1)',
+                            drawBorder: false
+                        },
+                        ticks: {
+                            font: {
+                                family: 'Inter',
+                                size: 11,
+                                weight: '600'
+                            },
+                            color: '#78909c',
+                            callback: function(value) {
+                                return '$' + value.toFixed(0);
+                            }
+                        }
+                    }
+                },
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                }
+            }
+        });
+        {% endif %}
+    </script>
+
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); z-index: 9999; align-items: center; justify-content: center;">
+        <div style="background: white; border-radius: 12px; padding: 2rem; max-width: 450px; width: 90%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="margin: 0; color: #1a202c; font-size: 1.5rem;">🔑 Change Password</h2>
+                <button onclick="closeChangePasswordModal()" style="background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #718096;">&times;</button>
+            </div>
+            
+            <form id="changePasswordForm" onsubmit="handleChangePassword(event)">
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; color: #4a5568; font-weight: 600; font-size: 0.875rem;">Current Password</label>
+                    <input type="password" id="currentPassword" required style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem; transition: all 0.2s;" onfocus="this.style.borderColor='#00897b'" onblur="this.style.borderColor='#e2e8f0'">
+                </div>
+                
+                <div style="margin-bottom: 1rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; color: #4a5568; font-weight: 600; font-size: 0.875rem;">New Password</label>
+                    <input type="password" id="newPassword" required minlength="8" style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem; transition: all 0.2s;" onfocus="this.style.borderColor='#00897b'" onblur="this.style.borderColor='#e2e8f0'" oninput="checkPasswordStrength()">
+                    <div id="passwordStrength" style="margin-top: 0.5rem; font-size: 0.75rem; font-weight: 600;"></div>
+                </div>
+                
+                <div style="margin-bottom: 1.5rem;">
+                    <label style="display: block; margin-bottom: 0.5rem; color: #4a5568; font-weight: 600; font-size: 0.875rem;">Confirm New Password</label>
+                    <input type="password" id="confirmPassword" required minlength="8" style="width: 100%; padding: 0.75rem; border: 2px solid #e2e8f0; border-radius: 8px; font-size: 1rem; transition: all 0.2s;" onfocus="this.style.borderColor='#00897b'" onblur="this.style.borderColor='#e2e8f0'">
+                </div>
+                
+                <div id="passwordError" style="display: none; background: #fee2e2; color: #dc2626; padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.875rem;"></div>
+                <div id="passwordSuccess" style="display: none; background: #d1fae5; color: #059669; padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.875rem;"></div>
+                
+                <div style="display: flex; gap: 0.75rem;">
+                    <button type="button" onclick="closeChangePasswordModal()" style="flex: 1; background: #e2e8f0; color: #4a5568; padding: 0.75rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='#cbd5e0'" onmouseout="this.style.background='#e2e8f0'">Cancel</button>
+                    <button type="submit" style="flex: 1; background: #00897b; color: white; padding: 0.75rem; border: none; border-radius: 8px; font-weight: 600; cursor: pointer; transition: all 0.2s;" onmouseover="this.style.background='#00695c'" onmouseout="this.style.background='#00897b'">Change Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openChangePasswordModal() {
+            document.getElementById('changePasswordModal').style.display = 'flex';
+            document.getElementById('currentPassword').focus();
+        }
+
+        function closeChangePasswordModal() {
+            document.getElementById('changePasswordModal').style.display = 'none';
+            document.getElementById('changePasswordForm').reset();
+            document.getElementById('passwordError').style.display = 'none';
+            document.getElementById('passwordSuccess').style.display = 'none';
+            document.getElementById('passwordStrength').innerHTML = '';
+        }
+
+        function checkPasswordStrength() {
+            const password = document.getElementById('newPassword').value;
+            const strengthDiv = document.getElementById('passwordStrength');
+            
+            if (password.length === 0) {
+                strengthDiv.innerHTML = '';
+                return;
+            }
+            
+            let strength = 0;
+            let feedback = [];
+            
+            // Length check
+            if (password.length >= 8) strength++;
+            if (password.length >= 12) strength++;
+            
+            // Character variety checks
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^a-zA-Z0-9]/.test(password)) strength++;
+            
+            // Feedback
+            if (password.length < 8) feedback.push('At least 8 characters');
+            if (!/[A-Z]/.test(password)) feedback.push('One uppercase letter');
+            if (!/[0-9]/.test(password)) feedback.push('One number');
+            
+            // Display strength
+            if (strength <= 2) {
+                strengthDiv.innerHTML = '🔴 Weak' + (feedback.length > 0 ? ' - Need: ' + feedback.join(', ') : '');
+                strengthDiv.style.color = '#dc2626';
+            } else if (strength <= 4) {
+                strengthDiv.innerHTML = '🟡 Medium' + (feedback.length > 0 ? ' - Suggest: ' + feedback.join(', ') : '');
+                strengthDiv.style.color = '#f59e0b';
+            } else {
+                strengthDiv.innerHTML = '🟢 Strong - Great password!';
+                strengthDiv.style.color = '#059669';
+            }
+        }
+
+        async function handleChangePassword(event) {
+            event.preventDefault();
+            
+            const currentPassword = document.getElementById('currentPassword').value;
+            const newPassword = document.getElementById('newPassword').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const errorDiv = document.getElementById('passwordError');
+            const successDiv = document.getElementById('passwordSuccess');
+            
+            // Hide previous messages
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+            
+            // Validate passwords match
+            if (newPassword !== confirmPassword) {
+                errorDiv.textContent = '❌ New passwords do not match';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            // Validate password strength
+            if (newPassword.length < 8) {
+                errorDiv.textContent = '❌ Password must be at least 8 characters';
+                errorDiv.style.display = 'block';
+                return;
+            }
+            
+            try {
+                const response = await fetch('/api/auth/change-password', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        old_password: currentPassword,
+                        new_password: newPassword
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.success) {
+                    successDiv.textContent = '✅ Password changed successfully!';
+                    successDiv.style.display = 'block';
+                    setTimeout(() => {
+                        closeChangePasswordModal();
+                    }, 2000);
+                } else {
+                    errorDiv.textContent = '❌ ' + (data.error || 'Failed to change password');
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                errorDiv.textContent = '❌ Error: ' + error.message;
+                errorDiv.style.display = 'block';
+            }
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('changePasswordModal').addEventListener('click', function(event) {
+            if (event.target === this) {
+                closeChangePasswordModal();
+            }
+        });
+    </script>
+</body>
+</html>

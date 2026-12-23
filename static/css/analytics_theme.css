@@ -1,0 +1,261 @@
+/* Analytics Theme - Darker Turquoise/Teal with Green/Red P/L */
+
+:root {
+    /* Primary Colors - Darker Turquoise/Teal */
+    --bg-primary: #0d9488;
+    --bg-secondary: #0f766e;
+    --bg-dark: #134e4a;
+    
+    /* Accent Colors */
+    --accent-cyan: #06b6d4;
+    
+    /* P/L Colors */
+    --profit-green: #10b981;
+    --loss-red: #ef4444;
+    
+    /* Neutral Colors */
+    --text-primary: #e2e8f0;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    
+    /* Background Overlays */
+    --overlay-dark: rgba(30, 41, 59, 0.95);
+    --overlay-medium: rgba(30, 41, 59, 0.8);
+    --overlay-light: rgba(51, 65, 85, 0.5);
+}
+
+/* Apply theme to body */
+body {
+    background: linear-gradient(135deg, var(--bg-dark) 0%, var(--bg-secondary) 50%, var(--bg-primary) 100%);
+}
+
+/* Stat cards with profit/loss colors */
+.stat-card.profit {
+    border-color: var(--profit-green);
+}
+
+.stat-card.loss {
+    border-color: var(--loss-red);
+}
+
+.stat-value.profit {
+    color: var(--profit-green) !important;
+}
+
+.stat-value.loss {
+    color: var(--loss-red) !important;
+}
+
+/* Table cells with profit/loss */
+.positive {
+    color: var(--profit-green) !important;
+}
+
+.negative {
+    color: var(--loss-red) !important;
+}
+
+/* Button hover effects with teal */
+.nav-btn:hover,
+.filter-btn:hover,
+.filter-btn.active {
+    background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 100%);
+    border-color: var(--bg-primary);
+}
+
+/* Apply button with cyan accent */
+.apply-btn {
+    background: linear-gradient(135deg, var(--accent-cyan) 0%, #0891b2 100%);
+}
+
+/* Chart card hover effects */
+.chart-card:hover,
+.stat-card:hover {
+    border-color: rgba(13, 148, 136, 0.5);
+    box-shadow: 0 4px 16px rgba(13, 148, 136, 0.2);
+}
+
+/* ============================================
+   MOBILE RESPONSIVE — max-width: 768px
+   ============================================ */
+
+@media (max-width: 768px) {
+
+    /* --- Global layout --- */
+    body {
+        font-size: 14px;
+    }
+
+    .container, .main-container, .content-wrapper {
+        padding: 0.5rem !important;
+    }
+
+    /* --- Nav / header buttons --- */
+    .nav-buttons, .header-actions, .action-buttons {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 0.4rem;
+    }
+
+    .nav-btn, .filter-btn, .apply-btn, .action-btn {
+        font-size: 0.75rem;
+        padding: 0.4rem 0.7rem;
+    }
+
+    /* --- Stat/card grids: collapse to 1 or 2 col --- */
+    .stats-grid,
+    .stat-grid,
+    .cards-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 0.5rem !important;
+    }
+
+    .stat-card, .chart-card, .reference-card {
+        padding: 0.75rem !important;
+    }
+
+    .stat-value {
+        font-size: 1.2rem !important;
+    }
+
+    /* --- Platform grid (money tab) --- */
+    .platform-grid,
+    .platforms-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.5rem !important;
+    }
+
+    /* --- Reference/info grid (money tab) --- */
+    .reference-grid,
+    .info-grid {
+        grid-template-columns: 1fr !important;
+        gap: 0.75rem !important;
+    }
+
+    /* --- Chart layout (money tab: 2fr 1fr → stack) --- */
+    .chart-layout,
+    .chart-container-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    /* --- Tables: horizontal scroll --- */
+    .table-wrapper,
+    .table-container,
+    .history-table-wrapper {
+        overflow-x: auto !important;
+        -webkit-overflow-scrolling: touch;
+    }
+
+    table {
+        min-width: 600px;
+    }
+
+    th, td {
+        font-size: 0.75rem !important;
+        padding: 0.4rem 0.5rem !important;
+        white-space: nowrap;
+    }
+
+    /* --- Forms --- */
+    .form-grid,
+    .filter-form,
+    .date-filter {
+        display: flex;
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    .form-group, .filter-group {
+        width: 100% !important;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    input[type="date"],
+    input[type="password"],
+    select,
+    textarea {
+        width: 100% !important;
+        font-size: 16px; /* prevents iOS zoom */
+        box-sizing: border-box;
+    }
+
+    /* --- Asset input grid (entry form) --- */
+    .asset-grid,
+    .assets-grid {
+        grid-template-columns: repeat(2, 1fr) !important;
+        gap: 0.4rem !important;
+    }
+
+    /* --- Sign in / sign out forms --- */
+    .auth-card, .login-card, .shift-card {
+        width: 95% !important;
+        max-width: 100% !important;
+        padding: 1rem !important;
+        margin: 0.5rem auto !important;
+    }
+
+    /* --- Dashboard header --- */
+    .dashboard-header, .page-header {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.5rem;
+    }
+
+    .page-title, h1, h2 {
+        font-size: 1.2rem !important;
+    }
+
+    /* --- Analytics filter section --- */
+    .filter-section, .filter-bar {
+        flex-direction: column;
+        gap: 0.5rem;
+    }
+
+    /* --- Expanded row / detail panels --- */
+    .expanded-row td {
+        padding: 0.5rem !important;
+    }
+
+    .expanded-content, .detail-panel {
+        padding: 0.5rem !important;
+        font-size: 0.8rem;
+    }
+
+    /* --- Money tab platform input cards --- */
+    .platform-card {
+        padding: 0.75rem !important;
+    }
+
+    .platform-card input {
+        font-size: 16px;
+    }
+
+    /* --- Result section --- */
+    .result-section, #resultSection {
+        padding: 0.75rem !important;
+    }
+
+    /* --- Misc utility --- */
+    .hide-mobile {
+        display: none !important;
+    }
+
+    .full-width-mobile {
+        width: 100% !important;
+    }
+}
+
+/* Extra small screens */
+@media (max-width: 480px) {
+    .stats-grid,
+    .stat-grid,
+    .cards-grid {
+        grid-template-columns: 1fr !important;
+    }
+
+    .asset-grid,
+    .assets-grid {
+        grid-template-columns: 1fr !important;
+    }
+}

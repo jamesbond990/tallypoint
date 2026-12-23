@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Shift Results - {{ business_name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #e0f7fa 0%, #b2ebf2 50%, #80deea 100%);
+            min-height: 100vh;
+            padding: 1rem;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(38, 166, 154, 0.08) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(255, 255, 255, 0.6) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .results-card {
+            background: white;
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            border-radius: 12px;
+            padding: 0;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05), 0 2px 4px -1px rgba(0, 0, 0, 0.03);
+            overflow: hidden;
+        }
+        
+        .results-header {
+            background: linear-gradient(135deg, #0f766e 0%, #14b8a6 100%);
+            padding: 1.5rem 2rem;
+            text-align: center;
+            color: white;
+            position: relative;
+        }
+
+        .results-header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 2px;
+            background: linear-gradient(90deg, 
+                rgba(255, 255, 255, 0.3) 0%,
+                rgba(255, 255, 255, 0.8) 50%,
+                rgba(255, 255, 255, 0.3) 100%);
+        }
+        
+        .results-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+            letter-spacing: -0.025em;
+        }
+        
+        .results-header .meta {
+            font-size: 0.9375rem;
+            opacity: 0.95;
+            font-weight: 500;
+        }
+        
+        .results-body {
+            padding: 2rem;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.25rem;
+            margin-bottom: 1.5rem;
+        }
+        
+        .summary-item {
+            background: white;
+            padding: 1.25rem;
+            border-radius: 10px;
+            text-align: center;
+            border: 1px solid rgba(203, 213, 225, 0.5);
+            transition: all 0.2s ease;
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+        }
+        
+        .summary-item:hover {
+            border-color: rgba(20, 184, 166, 0.4);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            transform: translateY(-2px);
+        }
+        
+        .summary-item .label {
+            color: #64748b;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            margin-bottom: 0.625rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        
+        .summary-item .value {
+            font-size: 2rem;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            letter-spacing: -0.025em;
+        }
+        
+        .pl-positive { 
+            color: #00897b;
+        }
+        .pl-negative { 
+            color: #e57373;
+        }
+        .pl-warning { 
+            color: #ffa726;
+        }
+        
+        .assets-table {
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            overflow: hidden;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(38, 166, 154, 0.2);
+            box-shadow: 0 4px 15px rgba(0, 128, 128, 0.06);
+        }
+        
+        .assets-table table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+        
+        .assets-table th {
+            background: rgba(224, 242, 241, 0.8);
+            color: #004d40;
+            padding: 1rem;
+            text-align: left;
+            font-weight: 800;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .assets-table td {
+            padding: 1rem;
+            color: #263238;
+            border-bottom: 1px solid rgba(38, 166, 154, 0.1);
+        }
+        
+        .assets-table tr:last-child td {
+            border-bottom: none;
+        }
+        
+        .assets-table tr:hover {
+            background: rgba(38, 166, 154, 0.05);
+        }
+        
+        .asset-name {
+            font-weight: 700;
+            color: #004d40;
+        }
+        
+        .number-cell {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+        }
+        
+        .totals-row {
+            background: rgba(224, 242, 241, 0.9) !important;
+            font-weight: 800;
+        }
+        
+        .totals-row td {
+            padding: 1.25rem 1rem;
+            border-top: 3px solid #26a69a;
+            color: #004d40;
+        }
+        
+        .notes-section {
+            background: rgba(255, 243, 224, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 1.5rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(255, 167, 38, 0.15);
+            border: 1px solid rgba(255, 167, 38, 0.3);
+        }
+        
+        .notes-section h3 {
+            color: #e65100;
+            margin-bottom: 0.75rem;
+            font-size: 1rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .notes-section p {
+            color: #bf360c;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            font-weight: 500;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        
+        .btn {
+            padding: 1.25rem 2rem;
+            border-radius: 16px;
+            font-weight: 700;
+            font-size: 1.125rem;
+            text-decoration: none;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+            transition: all 0.3s;
+            letter-spacing: 0.3px;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #00897b 0%, #26a69a 100%);
+            color: white;
+            box-shadow: 
+                0 6px 18px rgba(0, 137, 123, 0.3),
+                0 0 0 1px rgba(0, 137, 123, 0.2);
+        }
+        
+        .btn-secondary {
+            background: linear-gradient(135deg, #26a69a 0%, #4db6ac 100%);
+            color: white;
+            box-shadow: 
+                0 6px 18px rgba(38, 166, 154, 0.3),
+                0 0 0 1px rgba(38, 166, 154, 0.2);
+        }
+        
+        .btn-edit {
+            background: linear-gradient(135deg, #ffa726 0%, #ff9800 100%);
+            color: white;
+            box-shadow: 
+                0 6px 18px rgba(255, 167, 38, 0.3),
+                0 0 0 1px rgba(255, 167, 38, 0.2);
+        }
+        
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 35px rgba(0, 128, 128, 0.25);
+        }
+        
+        .no-calc {
+            background: rgba(255, 243, 224, 0.8);
+            backdrop-filter: blur(10px);
+            border: 2px solid #ffa726;
+            padding: 2rem;
+            border-radius: 1rem;
+            text-align: center;
+            color: #e65100;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(255, 167, 38, 0.15);
+        }
+        
+        .no-calc h2 {
+            margin-bottom: 0.5rem;
+            font-size: 1.5rem;
+        }
+        
+        .no-calc p {
+            opacity: 0.9;
+        }
+        
+        @media (max-width: 768px) {
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-buttons {
+                grid-template-columns: 1fr;
+            }
+            
+            .results-header h1 {
+                font-size: 1.5rem;
+            }
+            
+            .summary-item .value {
+                font-size: 2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="results-card">
+            <div class="results-header">
+                <h1>🏪 {{ business_name }} - SHIFT SUMMARY</h1>
+                <div class="meta">
+                    {{ shift.employee_name }} | {{ shift.shift_date }} | 
+                    {{ shift.shift_time.split()[1].split('.')[0] if shift.shift_time else '' }}
+                </div>
+            </div>
+            
+            <div class="results-body">
+                {% if calculation %}
+                <!-- Summary Cards -->
+                {% set total_sales = customers|selectattr('amount', 'gt', 0)|map(attribute='amount')|sum %}
+                {% set total_refunds_from_customers = customers|selectattr('amount', 'lt', 0)|map(attribute='amount')|sum %}
+                {% set total_refunds_absolute = shift.total_refund if shift.total_refund else 0 %}
+                {% set total_promos = customers|map(attribute='promo_amount')|sum %}
+                {% set transaction_errors = shift.transaction_error if shift.transaction_error else 0 %}
+                {% set customer_activity = total_sales - total_refunds_absolute %}
+                {% set expected_difference = total_promos + transaction_errors %}
+                {% set actual_difference = calculation.total_pl - customer_activity %}
+                {% set validation_passed = (actual_difference - expected_difference)|abs < 0.01 %}
+                
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="label">Stock P/L</div>
+                        <div class="value {% if calculation.total_pl >= 0 %}pl-positive{% else %}pl-negative{% endif %}">
+                            ${{ "%.2f"|format(calculation.total_pl) }}
+                        </div>
+                        <div style="font-size: 0.75rem; color: #546e7a; margin-top: 0.5rem;">Starting - Ending (ABSOLUTE)</div>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <div class="label">Customer Activity</div>
+                        <div class="value {% if customer_activity >= 0 %}pl-positive{% else %}pl-negative{% endif %}">
+                            ${{ "%.2f"|format(customer_activity) }}
+                        </div>
+                        <div style="font-size: 0.75rem; color: #546e7a; margin-top: 0.5rem;">
+                            Sales - Refunds
+                        </div>
+                    </div>
+                    
+                    <div class="summary-item">
+                        <div class="label">Actual Difference</div>
+                        <div class="value" style="color: #ffa726;">
+                            ${{ "%.2f"|format(actual_difference|abs) }}
+                        </div>
+                        <div style="font-size: 0.75rem; color: #546e7a; margin-top: 0.5rem;">
+                            Stock P/L - Customer Activity
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Validation Alert -->
+                {% if not validation_passed %}
+                <div style="background: rgba(254, 242, 242, 0.95); border-left: 4px solid #ef4444; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);">
+                    <div style="display: flex; align-items: center; gap: 0.875rem;">
+                        <div style="font-size: 1.25rem; color: #ef4444;">⚠</div>
+                        <div style="flex: 1;">
+                            <div style="color: #991b1b; font-weight: 700; font-size: 0.875rem; margin-bottom: 0.25rem;">VALIDATION FAILED</div>
+                            <div style="color: #7f1d1d; font-size: 0.8125rem; line-height: 1.4;">
+                                Difference (${{ "%.2f"|format(actual_difference|abs) }}) ≠ Expected (${{ "%.2f"|format(expected_difference) }}) • Discrepancy: ${{ "%.2f"|format((actual_difference - expected_difference)|abs) }}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% else %}
+                <div style="background: rgba(240, 253, 244, 0.95); border-left: 4px solid #10b981; border-radius: 8px; padding: 1rem 1.25rem; margin-bottom: 1.5rem; box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);">
+                    <div style="display: flex; align-items: center; gap: 0.875rem;">
+                        <div style="font-size: 1.25rem; color: #10b981;">✓</div>
+                        <div style="flex: 1;">
+                            <div style="color: #065f46; font-weight: 700; font-size: 0.875rem; margin-bottom: 0.25rem;">VALIDATED</div>
+                            <div style="color: #064e3b; font-size: 0.8125rem; line-height: 1.4;">
+                                Difference (${{ "%.2f"|format(actual_difference|abs) }}) = Promotions (${{ "%.2f"|format(total_promos) }}) + Errors (${{ "%.2f"|format(transaction_errors) }})
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <!-- Breakdown Details -->
+                <div style="background: rgba(255, 255, 255, 0.8); backdrop-filter: blur(10px); border-radius: 16px; padding: 1.5rem; margin-bottom: 2rem; border: 1px solid rgba(38, 166, 154, 0.2);">
+                    <h3 style="color: #004d40; font-size: 1rem; font-weight: 800; margin-bottom: 1rem; text-transform: uppercase; letter-spacing: 0.5px;">📊 Reconciliation Logic</h3>
+                    <div style="color: #546e7a; font-size: 0.875rem; margin-bottom: 1rem; line-height: 1.6; background: rgba(255, 243, 224, 0.5); padding: 1rem; border-radius: 8px; border-left: 4px solid #ffa726;">
+                        <strong>VALIDATION PRINCIPLE:</strong> Stock P/L (from balances) should differ from Customer Activity (sales - refunds) by exactly the sum of promos and transaction errors. If not, sales were misreported.
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; margin-bottom: 1.5rem;">
+                        <!-- Left: Stock P/L -->
+                        <div>
+                            <div style="background: rgba(224, 242, 241, 0.5); padding: 1rem; border-radius: 8px; margin-bottom: 0.5rem;">
+                                <div style="color: #004d40; font-weight: 800; font-size: 0.875rem; margin-bottom: 0.5rem;">ASSET P/L (ABSOLUTE)</div>
+                                <div style="color: #546e7a; font-size: 0.8125rem; margin-bottom: 0.5rem;">(Starting + Received) - Ending</div>
+                                <div style="display: grid; grid-template-columns: auto auto; gap: 0.5rem; font-size: 0.75rem; color: #546e7a;">
+                                    <div>Starting:</div>
+                                    <div style="text-align: right; font-family: 'Courier New', monospace;">${{ "%.2f"|format(calculation.total_previous) }}</div>
+                                    <div>Received:</div>
+                                    <div style="text-align: right; font-family: 'Courier New', monospace;">+${{ "%.2f"|format(calculation.total_vendor) }}</div>
+                                    <div>Ending:</div>
+                                    <div style="text-align: right; font-family: 'Courier New', monospace;">-${{ "%.2f"|format(calculation.total_current) }}</div>
+                                </div>
+                            </div>
+                            <div style="text-align: center; padding: 1rem;">
+                                <div style="color: {% if calculation.total_pl >= 0 %}#00897b{% else %}#e57373{% endif %}; font-weight: 800; font-size: 2rem; font-family: 'Courier New', monospace;">${{ "%.2f"|format(calculation.total_pl) }}</div>
+                            </div>
+                        </div>
+                        
+                        <!-- Right: Customer Activity -->
+                        <div>
+                            <div style="background: rgba(224, 242, 241, 0.5); padding: 1rem; border-radius: 8px; margin-bottom: 0.5rem;">
+                                <div style="color: #004d40; font-weight: 800; font-size: 0.875rem; margin-bottom: 0.5rem;">CUSTOMER ACTIVITY</div>
+                                <div style="color: #546e7a; font-size: 0.8125rem; margin-bottom: 0.5rem;">Sales - Refunds</div>
+                                <div style="display: grid; grid-template-columns: auto auto; gap: 0.5rem; font-size: 0.75rem; color: #546e7a;">
+                                    <div>Sales:</div>
+                                    <div style="text-align: right; font-family: 'Courier New', monospace; color: #10b981;">${{ "%.2f"|format(total_sales) }}</div>
+                                    <div>Refunds:</div>
+                                    <div style="text-align: right; font-family: 'Courier New', monospace; color: #ef4444;">-${{ "%.2f"|format(total_refunds_absolute) }}</div>
+                                    <div>Promotions:</div>
+                                    <div style="text-align: right; font-family: 'Courier New', monospace; color: #ffa726;">${{ "%.2f"|format(total_promos) }}</div>
+                                </div>
+                            </div>
+                            <div style="text-align: center; padding: 1rem;">
+                                <div style="color: {% if customer_activity >= 0 %}#00897b{% else %}#e57373{% endif %}; font-weight: 800; font-size: 2rem; font-family: 'Courier New', monospace;">${{ "%.2f"|format(customer_activity) }}</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin: 1.5rem 0;">
+                        <!-- Actual Difference -->
+                        <div style="text-align: center; color: #64748b; font-weight: 600; font-size: 1rem; padding: 1rem; background: rgba(241, 245, 249, 0.8); border-radius: 8px; border: 2px solid #94a3b8;">
+                            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.375rem; color: #475569;">① Actual Difference</div>
+                            <div style="font-size: 0.6875rem; color: #64748b; margin-bottom: 0.5rem;">(Stock P/L - Customer Activity)</div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #334155;">${{ "%.2f"|format(actual_difference|abs) }}</div>
+                        </div>
+                        
+                        <!-- Expected Difference -->
+                        <div style="text-align: center; color: #92400e; font-weight: 600; font-size: 1rem; padding: 1rem; background: rgba(255, 243, 224, 0.8); border-radius: 8px; border: 2px solid #fbbf24;">
+                            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.375rem;">② Expected Difference</div>
+                            <div style="font-size: 0.6875rem; color: #78350f; margin-bottom: 0.5rem;">(Promotions + Adjustments)</div>
+                            <div style="font-size: 1.5rem; font-weight: 700; color: #f59e0b;">${{ "%.2f"|format(expected_difference) }}</div>
+                        </div>
+                    </div>
+                    
+                    <div style="background: rgba(255, 243, 224, 0.6); padding: 1rem; border-radius: 8px; border: 1px solid rgba(251, 191, 36, 0.3); margin-bottom: 1rem;">
+                        <div style="color: #92400e; font-weight: 700; font-size: 0.8125rem; margin-bottom: 0.625rem; text-transform: uppercase; letter-spacing: 0.05em;">Expected Difference Breakdown:</div>
+                        <div style="display: grid; grid-template-columns: auto 1fr auto; gap: 0.5rem; font-size: 0.8125rem;">
+                            <div style="color: #78350f; font-weight: 600;">Promotions:</div>
+                            <div style="border-bottom: 1px dashed rgba(251, 191, 36, 0.3);"></div>
+                            <div style="color: #f59e0b; font-weight: 700; font-family: 'Courier New', monospace;">${{ "%.2f"|format(total_promos) }}</div>
+                            
+                            <div style="color: #78350f; font-weight: 600;">+ Adjustments:</div>
+                            <div style="border-bottom: 1px dashed rgba(251, 191, 36, 0.3);"></div>
+                            <div style="color: #f59e0b; font-weight: 700; font-family: 'Courier New', monospace;">${{ "%.2f"|format(transaction_errors) }}</div>
+                            
+                            <div style="color: #92400e; font-weight: 700; padding-top: 0.5rem; border-top: 2px solid #fbbf24;">= Total:</div>
+                            <div style="padding-top: 0.5rem; border-top: 2px solid #fbbf24;"></div>
+                            <div style="color: #f59e0b; font-weight: 700; font-family: 'Courier New', monospace; padding-top: 0.5rem; border-top: 2px solid #fbbf24;">${{ "%.2f"|format(expected_difference) }}</div>
+                        </div>
+                    </div>
+                    
+                    {% if validation_passed %}
+                    <div style="text-align: center; padding: 0.875rem; background: rgba(240, 253, 244, 0.8); border-radius: 6px; border: 1px solid rgba(16, 185, 129, 0.2);">
+                        <div style="color: #065f46; font-weight: 700; font-size: 0.875rem;">
+                            ✓ VALIDATION PASSED: ① = ②
+                        </div>
+                        <div style="color: #047857; font-size: 0.75rem; margin-top: 0.375rem;">
+                            Actual Difference (${{ "%.2f"|format(actual_difference|abs) }}) matches Expected Difference (${{ "%.2f"|format(expected_difference) }})
+                        </div>
+                        <div style="color: #065f46; font-size: 0.6875rem; margin-top: 0.25rem; opacity: 0.8;">All sales accounted for correctly</div>
+                    </div>
+                    {% else %}
+                    <div style="text-align: center; padding: 0.875rem; background: rgba(254, 242, 242, 0.8); border-radius: 6px; border: 1px solid rgba(239, 68, 68, 0.2);">
+                        <div style="color: #991b1b; font-weight: 700; font-size: 0.875rem;">
+                            ⚠ VALIDATION FAILED: ① ≠ ②
+                        </div>
+                        <div style="color: #7f1d1d; font-size: 0.75rem; margin-top: 0.375rem;">
+                            Actual Difference (${{ "%.2f"|format(actual_difference|abs) }}) does NOT match Expected Difference (${{ "%.2f"|format(expected_difference) }})
+                        </div>
+                        <div style="color: #991b1b; font-size: 0.6875rem; margin-top: 0.25rem; opacity: 0.8;">Discrepancy: ${{ "%.2f"|format((actual_difference - expected_difference)|abs) }} • Check customer entries for errors</div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <!-- Customer Summary -->
+                {% if customers %}
+                <div class="assets-table" style="margin-bottom: 2rem;">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Customer</th>
+                                <th style="text-align: center;">Payment</th>
+                                <th style="text-align: right;">Amount</th>
+                                <th style="text-align: right;">Promo</th>
+                                <th style="text-align: center;">Type</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for customer in customers %}
+                            <tr>
+                                <td class="asset-name">{{ customer.customer_name }}</td>
+                                <td style="text-align: center; color: #26a69a; font-weight: 600;">{{ customer.payment_method }}</td>
+                                <td class="number-cell {% if customer.amount > 0 %}pl-positive{% else %}pl-negative{% endif %}">
+                                    ${{ "%.2f"|format(customer.amount|abs) }}
+                                </td>
+                                <td class="number-cell pl-warning">
+                                    {% if customer.promo_amount %}${{ "%.2f"|format(customer.promo_amount) }}{% else %}-{% endif %}
+                                </td>
+                                <td style="text-align: center;">
+                                    {% if customer.amount > 0 %}
+                                    <span style="background: rgba(16, 185, 129, 0.15); color: #10b981; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">SALE</span>
+                                    {% else %}
+                                    <span style="background: rgba(239, 68, 68, 0.15); color: #ef4444; padding: 0.25rem 0.5rem; border-radius: 4px; font-size: 0.75rem; font-weight: 700;">REFUND</span>
+                                    {% endif %}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            
+                            <tr class="totals-row">
+                                <td class="asset-name" colspan="2">TOTALS</td>
+                                <td class="number-cell">
+                                    {% set net_amount = customers|map(attribute='amount')|sum %}
+                                    <span class="{% if net_amount >= 0 %}pl-positive{% else %}pl-negative{% endif %}">
+                                        ${{ "%.2f"|format(net_amount) }}
+                                    </span>
+                                </td>
+                                <td class="number-cell pl-warning">
+                                    {% set total_promos = customers|map(attribute='promo_amount')|sum %}
+                                    ${{ "%.2f"|format(total_promos) }}
+                                </td>
+                                <td></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                {% endif %}
+                
+                <!-- Asset Details (Only non-zero) -->
+                <div class="assets-table">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th style="text-align: right;">Received +</th>
+                                <th style="text-align: right;">P/L</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for asset in calculation.assets %}
+                            {% if asset.pl != 0 or asset.vendor != 0 %}
+                            <tr>
+                                <td class="asset-name">{{ asset.name }}</td>
+                                <td class="number-cell pl-warning">{{ "%.2f"|format(asset.vendor) }}</td>
+                                <td class="number-cell {% if asset.is_profit %}pl-positive{% else %}pl-negative{% endif %}">
+                                    {{ "%.2f"|format(asset.pl) }}
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                            
+                            <tr class="totals-row">
+                                <td class="asset-name">TOTAL</td>
+                                <td class="number-cell pl-warning">{{ "%.2f"|format(calculation.total_vendor) }}</td>
+                                <td class="number-cell {% if calculation.total_pl >= 0 %}pl-positive{% else %}pl-negative{% endif %}">
+                                    {{ "%.2f"|format(calculation.total_pl) }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                {% if shift.notes %}
+                <div class="notes-section">
+                    <h3>📝 Notes</h3>
+                    <p>{{ shift.notes }}</p>
+                </div>
+                {% endif %}
+                
+                {% else %}
+                <div class="no-calc">
+                    <h2>⚠️ First Shift</h2>
+                    <p>No previous shift to compare. This will be the baseline for the next shift.</p>
+                </div>
+                {% endif %}
+                
+                <div class="action-buttons">
+                    {% if calculation %}
+                    <a href="/edit/{{ shift.id }}" class="btn btn-edit">✏️ Edit This Shift</a>
+                    {% endif %}
+                    <a href="/entry" class="btn btn-primary">📝 New Entry</a>
+                    <a href="/history" class="btn btn-secondary">📋 View History</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+</html>

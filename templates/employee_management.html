@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Employee Management - {{ business_name }}</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+            padding: 1.5rem;
+            color: #1a202c;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .header h1 {
+            color: #1a202c;
+            font-size: 1.75rem;
+            font-weight: 700;
+        }
+
+        .btn {
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.2s;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn-secondary {
+            background: #e2e8f0;
+            color: #4a5568;
+        }
+
+        .btn-primary {
+            background: #00897b;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #e53e3e;
+            color: white;
+        }
+
+        .card {
+            background: white;
+            padding: 2rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+            margin-bottom: 1.5rem;
+        }
+
+        .card h2 {
+            font-size: 1.25rem;
+            margin-bottom: 1.5rem;
+            color: #1a202c;
+        }
+
+        .employee-list {
+            display: grid;
+            gap: 1rem;
+        }
+
+        .employee-item {
+            display: grid;
+            grid-template-columns: 1fr auto;
+            align-items: center;
+            padding: 1.25rem;
+            background: #f7fafc;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .employee-info h3 {
+            font-size: 1.125rem;
+            color: #1a202c;
+            margin-bottom: 0.25rem;
+        }
+
+        .employee-info p {
+            font-size: 0.875rem;
+            color: #718096;
+        }
+
+        .employee-actions {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .form-group {
+            margin-bottom: 1.25rem;
+        }
+
+        .form-group label {
+            display: block;
+            font-weight: 600;
+            color: #1a202c;
+            margin-bottom: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 0.9375rem;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #00897b;
+            box-shadow: 0 0 0 3px rgba(0, 137, 123, 0.1);
+        }
+
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-weight: 500;
+        }
+
+        .alert-success {
+            background: #e8f5e9;
+            color: #2e7d32;
+            border-left: 4px solid #4caf50;
+        }
+
+        .alert-error {
+            background: #ffebee;
+            color: #c62828;
+            border-left: 4px solid #e53e3e;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            max-width: 500px;
+            width: 90%;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-header h3 {
+            font-size: 1.25rem;
+            color: #1a202c;
+        }
+
+        .btn-close {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #718096;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👥 Employee Management</h1>
+            <a href="{{ url_for('index') }}" class="btn btn-secondary">← Back to Dashboard</a>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="card">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+                <h2 style="margin-bottom: 0;">Employees</h2>
+                <button onclick="showAddModal()" class="btn btn-primary">+ Add Employee</button>
+            </div>
+
+            <div class="employee-list">
+                {% if employees %}
+                    {% for employee in employees %}
+                    <div class="employee-item">
+                        <div class="employee-info">
+                            <h3 style="cursor: pointer; color: #00897b;" onclick="showEmployeeDetails('{{ employee.employee_name }}')">
+                                {{ employee.employee_name }} 📊
+                            </h3>
+                            <p>
+                                {% if employee.is_active %}
+                                    <span style="color: #4caf50;">✓ Active</span>
+                                {% else %}
+                                    <span style="color: #e53e3e;">✗ Inactive</span>
+                                {% endif %}
+                                | Created: {{ employee.created_at }}
+                            </p>
+                        </div>
+                        <div class="employee-actions">
+                            <button onclick="showEmployeeDetails('{{ employee.employee_name }}')" class="btn btn-primary" style="background: #4299e1;">
+                                View Details
+                            </button>
+                            <button onclick="showResetPasswordModal('{{ employee.employee_name }}')" class="btn btn-secondary">
+                                Reset Password
+                            </button>
+                            {% if employee.is_active %}
+                            <button onclick="deactivateEmployee('{{ employee.employee_name }}')" class="btn btn-danger">
+                                Deactivate
+                            </button>
+                            {% else %}
+                            <button onclick="activateEmployee('{{ employee.employee_name }}')" class="btn btn-primary">
+                                Activate
+                            </button>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <p style="text-align: center; color: #718096; padding: 2rem;">No employees found</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Employee Modal -->
+    <div id="addModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add New Employee</h3>
+                <button class="btn-close" onclick="closeAddModal()">×</button>
+            </div>
+            <form method="POST" action="{{ url_for('add_employee_api') }}">
+                <div class="form-group">
+                    <label for="employee_name">Employee Name *</label>
+                    <input type="text" id="employee_name" name="employee_name" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password *</label>
+                    <input type="password" id="password" name="password" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_password">Confirm Password *</label>
+                    <input type="password" id="confirm_password" name="confirm_password" required>
+                </div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <button type="button" onclick="closeAddModal()" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Add Employee</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Reset Password Modal -->
+    <div id="resetPasswordModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Reset Password</h3>
+                <button class="btn-close" onclick="closeResetPasswordModal()">×</button>
+            </div>
+            <form method="POST" action="{{ url_for('reset_employee_password_api') }}">
+                <input type="hidden" id="reset_employee_name" name="employee_name">
+                <p style="margin-bottom: 1.5rem; color: #718096;">
+                    Resetting password for: <strong id="reset_employee_display"></strong>
+                </p>
+                <div class="form-group">
+                    <label for="new_password">New Password *</label>
+                    <input type="password" id="new_password" name="new_password" required>
+                </div>
+                <div class="form-group">
+                    <label for="confirm_new_password">Confirm New Password *</label>
+                    <input type="password" id="confirm_new_password" name="confirm_new_password" required>
+                </div>
+                <div style="display: flex; gap: 0.75rem;">
+                    <button type="button" onclick="closeResetPasswordModal()" class="btn btn-secondary" style="flex: 1;">Cancel</button>
+                    <button type="submit" class="btn btn-primary" style="flex: 1;">Reset Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Employee Details Modal -->
+    <div id="employeeDetailsModal" class="modal">
+        <div class="modal-content" style="max-width: 900px; max-height: 90vh; overflow-y: auto;">
+            <div class="modal-header">
+                <h3 id="employeeDetailsName">Employee Details</h3>
+                <button class="btn-close" onclick="closeEmployeeDetailsModal()">×</button>
+            </div>
+            
+            <div id="employeeDetailsContent">
+                <div style="text-align: center; padding: 2rem; color: #718096;">
+                    Loading employee details...
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function showAddModal() {
+            document.getElementById('addModal').classList.add('active');
+        }
+
+        function closeAddModal() {
+            document.getElementById('addModal').classList.remove('active');
+        }
+
+        function showResetPasswordModal(employeeName) {
+            document.getElementById('reset_employee_name').value = employeeName;
+            document.getElementById('reset_employee_display').textContent = employeeName;
+            document.getElementById('resetPasswordModal').classList.add('active');
+        }
+
+        function closeResetPasswordModal() {
+            document.getElementById('resetPasswordModal').classList.remove('active');
+        }
+
+        function showEmployeeDetails(employeeName) {
+            document.getElementById('employeeDetailsName').textContent = employeeName + ' - Details';
+            document.getElementById('employeeDetailsModal').classList.add('active');
+            document.getElementById('employeeDetailsContent').innerHTML = '<div style="text-align: center; padding: 2rem; color: #718096;">Loading employee details...</div>';
+            
+            // Fetch employee details
+            fetch(`/api/employees/${encodeURIComponent(employeeName)}/details`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.success) {
+                        displayEmployeeDetails(data);
+                    } else {
+                        document.getElementById('employeeDetailsContent').innerHTML = 
+                            '<div style="text-align: center; padding: 2rem; color: #e53e3e;">Error: ' + data.error + '</div>';
+                    }
+                })
+                .catch(error => {
+                    document.getElementById('employeeDetailsContent').innerHTML = 
+                        '<div style="text-align: center; padding: 2rem; color: #e53e3e;">Error loading details: ' + error + '</div>';
+                });
+        }
+
+        function closeEmployeeDetailsModal() {
+            document.getElementById('employeeDetailsModal').classList.remove('active');
+        }
+
+        function formatDateTime(dateTimeStr) {
+            if (!dateTimeStr) return 'N/A';
+            const dt = new Date(dateTimeStr);
+            
+            const fmt = (timeZone) => dt.toLocaleString('en-US', {
+                timeZone,
+                year: 'numeric',
+                month: 'short',
+                day: 'numeric',
+                hour: 'numeric',
+                minute: '2-digit',
+                hour12: true
+            });
+
+            // Business time zone, plus the optional second zone for remote staff
+            const primary = fmt({{ tz_primary|tojson }});
+            const secondaryZone = {{ tz_secondary|tojson }};
+            if (!secondaryZone) return primary;
+            return `${ {{ tz_primary_label|tojson }} }: ${primary} | ${ {{ tz_secondary_label|tojson }} }: ${fmt(secondaryZone)}`;
+        }
+
+        function displayEmployeeDetails(data) {
+            const stats = data.statistics;
+            const shifts = data.shifts;
+            const employee = data.employee;
+            
+            let html = `
+                <!-- Statistics Cards -->
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                    <div style="background: #f7fafc; padding: 1rem; border-radius: 8px; text-align: center; border: 1px solid #e2e8f0;">
+                        <div style="font-size: 0.75rem; color: #718096; font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem;">Total Shifts</div>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: #1a202c;">${stats.total_shifts}</div>
+                    </div>
+                    <div style="background: #f7fafc; padding: 1rem; border-radius: 8px; text-align: center; border: 1px solid #e2e8f0;">
+                        <div style="font-size: 0.75rem; color: #718096; font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem;">Total P/L</div>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: ${stats.total_pl >= 0 ? '#00897b' : '#e53e3e'};">$${stats.total_pl.toFixed(2)}</div>
+                    </div>
+                    <div style="background: #f7fafc; padding: 1rem; border-radius: 8px; text-align: center; border: 1px solid #e2e8f0;">
+                        <div style="font-size: 0.75rem; color: #718096; font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem;">Avg P/L</div>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: ${stats.avg_pl >= 0 ? '#00897b' : '#e53e3e'};">$${stats.avg_pl.toFixed(2)}</div>
+                    </div>
+                    <div style="background: #f7fafc; padding: 1rem; border-radius: 8px; text-align: center; border: 1px solid #e2e8f0;">
+                        <div style="font-size: 0.75rem; color: #718096; font-weight: 600; text-transform: uppercase; margin-bottom: 0.5rem;">Customers</div>
+                        <div style="font-size: 1.5rem; font-weight: 700; color: #1a202c;">${stats.total_customers}</div>
+                    </div>
+                </div>
+
+                <!-- Performance Summary -->
+                <div style="background: #f7fafc; padding: 1.5rem; border-radius: 8px; margin-bottom: 2rem; border: 1px solid #e2e8f0;">
+                    <h4 style="margin-bottom: 1rem; color: #1a202c;">Performance Summary</h4>
+                    <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                        <div>
+                            <span style="color: #718096;">Profitable Shifts:</span>
+                            <strong style="color: #00897b; margin-left: 0.5rem;">${stats.profitable_shifts}</strong>
+                        </div>
+                        <div>
+                            <span style="color: #718096;">Loss Shifts:</span>
+                            <strong style="color: #e53e3e; margin-left: 0.5rem;">${stats.loss_shifts}</strong>
+                        </div>
+                    </div>
+                    ${data.best_shift ? `
+                        <div style="margin-top: 1rem; padding-top: 1rem; border-top: 1px solid #e2e8f0;">
+                            <div style="margin-bottom: 0.5rem;">
+                                <span style="color: #718096;">Best Shift:</span>
+                                <strong style="color: #00897b; margin-left: 0.5rem;">$${data.best_shift.pl.toFixed(2)}</strong>
+                                <span style="color: #718096; margin-left: 0.5rem;">(${data.best_shift.shift_date})</span>
+                            </div>
+                            <div>
+                                <span style="color: #718096;">Worst Shift:</span>
+                                <strong style="color: #e53e3e; margin-left: 0.5rem;">$${data.worst_shift.pl.toFixed(2)}</strong>
+                                <span style="color: #718096; margin-left: 0.5rem;">(${data.worst_shift.shift_date})</span>
+                            </div>
+                        </div>
+                    ` : ''}
+                </div>
+
+                <!-- Shift History -->
+                <div style="margin-bottom: 1.5rem;">
+                    <h4 style="margin-bottom: 1rem; color: #1a202c;">Shift History</h4>
+                    <div style="max-height: 400px; overflow-y: auto;">
+            `;
+            
+            if (shifts.length > 0) {
+                shifts.forEach(shift => {
+                    html += `
+                        <div style="background: #f7fafc; padding: 1rem; border-radius: 8px; margin-bottom: 0.75rem; border: 1px solid #e2e8f0;">
+                            <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 0.5rem;">
+                                <div>
+                                    <div style="font-weight: 600; color: #1a202c; margin-bottom: 0.25rem;">
+                                        ${shift.shift_date}
+                                        ${shift.force_completed ? '<span style="color: #f59e0b; font-size: 0.75rem; margin-left: 0.5rem;">⚠️ Force Completed</span>' : ''}
+                                    </div>
+                                    <div style="font-size: 0.75rem; color: #718096;">
+                                        ${formatDateTime(shift.shift_time)}
+                                    </div>
+                                </div>
+                                <div style="text-align: right;">
+                                    <div style="font-size: 1.25rem; font-weight: 700; color: ${shift.pl >= 0 ? '#00897b' : '#e53e3e'};">
+                                        $${shift.pl.toFixed(2)}
+                                    </div>
+                                </div>
+                            </div>
+                            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 0.5rem; font-size: 0.8125rem; color: #718096;">
+                                <div>Customers: <strong style="color: #1a202c;">${shift.customer_count}</strong></div>
+                                <div>Sales: <strong style="color: #1a202c;">$${shift.total_sales.toFixed(2)}</strong></div>
+                                <div>Promotions: <strong style="color: #1a202c;">$${shift.total_promos.toFixed(2)}</strong></div>
+                                <div>Refund: <strong style="color: #1a202c;">$${shift.total_refund.toFixed(2)}</strong></div>
+                                ${shift.transaction_error ? `<div>Error: <strong style="color: #e53e3e;">$${shift.transaction_error.toFixed(2)}</strong></div>` : ''}
+                            </div>
+                            ${shift.notes ? `<div style="margin-top: 0.5rem; padding-top: 0.5rem; border-top: 1px solid #e2e8f0; font-size: 0.8125rem; color: #718096;">Notes: ${shift.notes}</div>` : ''}
+                        </div>
+                    `;
+                });
+            } else {
+                html += '<div style="text-align: center; padding: 2rem; color: #718096;">No shifts found</div>';
+            }
+            
+            html += `
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('employeeDetailsContent').innerHTML = html;
+        }
+
+        function deactivateEmployee(employeeName) {
+            if (confirm(`Are you sure you want to deactivate ${employeeName}?`)) {
+                const form = document.createElement('form');
+                form.method = 'POST';
+                form.action = '{{ url_for("deactivate_employee_api") }}';
+                
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'employee_name';
+                input.value = employeeName;
+                
+                form.appendChild(input);
+                document.body.appendChild(form);
+                form.submit();
+            }
+        }
+
+        function activateEmployee(employeeName) {
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '{{ url_for("activate_employee_api") }}';
+            
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'employee_name';
+            input.value = employeeName;
+            
+            form.appendChild(input);
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // Close modals when clicking outside
+        document.getElementById('addModal').addEventListener('click', function(e) {
+            if (e.target === this) closeAddModal();
+        });
+
+        document.getElementById('resetPasswordModal').addEventListener('click', function(e) {
+            if (e.target === this) closeResetPasswordModal();
+        });
+
+        document.getElementById('employeeDetailsModal').addEventListener('click', function(e) {
+            if (e.target === this) closeEmployeeDetailsModal();
+        });
+    </script>
+</body>
+</html>

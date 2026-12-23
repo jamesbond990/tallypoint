@@ -1,0 +1,907 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Analytics - {{ business_name }}</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics_theme.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 1rem;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(6, 182, 212, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(14, 165, 233, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 1.25rem 1.75rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #e2e8f0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-btn {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            color: #cbd5e1;
+            padding: 0.75rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            font-size: 0.875rem;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-1px);
+            border-color: rgba(6, 182, 212, 0.4);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.2);
+            color: #e2e8f0;
+        }
+
+        .filter-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 1.25rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            margin-bottom: 1.5rem;
+        }
+
+        .filter-card h3 {
+            color: #e2e8f0;
+            font-size: 1rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .filter-form {
+            display: flex;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            align-items: end;
+        }
+
+        .quick-filters {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .filter-btn {
+            background: rgba(51, 65, 85, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(71, 85, 105, 0.4);
+            color: #cbd5e1;
+            padding: 0.625rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.875rem;
+        }
+
+        .filter-btn:hover, .filter-btn.active {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            border-color: #06b6d4;
+            color: white;
+            box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);
+        }
+
+        .date-inputs {
+            display: flex;
+            gap: 0.5rem;
+            align-items: end;
+        }
+
+        .date-input-group label {
+            display: block;
+            color: #94a3b8;
+            font-size: 0.75rem;
+            font-weight: 600;
+            margin-bottom: 0.25rem;
+        }
+
+        .date-input-group input {
+            padding: 0.625rem;
+            border: 1px solid rgba(71, 85, 105, 0.4);
+            border-radius: 8px;
+            font-weight: 600;
+            background: rgba(15, 23, 42, 0.6);
+            color: #e2e8f0;
+            font-size: 0.875rem;
+        }
+
+        .apply-btn {
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            color: white;
+            border: none;
+            padding: 0.625rem 1rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);
+            font-size: 0.875rem;
+        }
+
+        .filter-info {
+            color: #94a3b8;
+            font-size: 0.875rem;
+            margin-top: 0.75rem;
+            font-weight: 500;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 1.25rem;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(6, 182, 212, 0.15);
+            border-color: rgba(6, 182, 212, 0.3);
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            color: #e2e8f0;
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-top: 0.5rem;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 1.25rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+
+        .chart-card:hover {
+            box-shadow: 0 4px 16px rgba(6, 182, 212, 0.15);
+            border-color: rgba(6, 182, 212, 0.3);
+        }
+
+        .chart-card h2 {
+            color: #e2e8f0;
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .asset-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .asset-table th {
+            background: rgba(51, 65, 85, 0.5);
+            padding: 0.625rem;
+            text-align: left;
+            font-weight: 700;
+            color: #cbd5e1;
+            border-bottom: 2px solid rgba(71, 85, 105, 0.5);
+            font-size: 0.8125rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .asset-table td {
+            padding: 0.625rem;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.2);
+            font-size: 0.8125rem;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .number-cell {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .positive {
+            color: #06b6d4;
+        }
+
+        .negative {
+            color: #ef4444;
+        }
+
+        .vendor-list {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .vendor-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            transition: all 0.3s;
+        }
+
+        .vendor-item:hover {
+            background: rgba(51, 65, 85, 0.5);
+            border-color: rgba(6, 182, 212, 0.3);
+            transform: translateX(4px);
+        }
+
+        .vendor-name {
+            font-weight: 600;
+            color: #e2e8f0;
+            font-size: 0.875rem;
+        }
+
+        .vendor-stats {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+        }
+
+        .vendor-amount {
+            font-weight: 800;
+            font-size: 1rem;
+            color: #fbbf24;
+        }
+
+        .vendor-count {
+            font-size: 0.75rem;
+            color: #94a3b8;
+        }
+
+        @media (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-form {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .quick-filters {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Analytics Dashboard</h1>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/" class="nav-btn">🏠 Dashboard</a>
+            <a href="/entry" class="nav-btn">📝 New Entry</a>
+            <a href="/history" class="nav-btn">📋 History</a>
+            <a href="/customers" class="nav-btn">👥 Customers</a>
+            <a href="/money" class="nav-btn">💰 Money</a>
+            <a href="/admin/activity-logs" class="nav-btn">📋 Activity Logs</a>
+        </div>
+
+        <!-- Date Filter Card -->
+        <div class="filter-card">
+            <h3>📅 Date Filter</h3>
+            
+            <form method="GET" action="/analytics" class="filter-form">
+                <!-- Quick Filters -->
+                <div class="quick-filters">
+                    <button type="submit" name="days" value="0" class="filter-btn {% if filter_type == '0' %}active{% endif %}">
+                        Today
+                    </button>
+                    <button type="submit" name="days" value="7" class="filter-btn {% if filter_type == '7' %}active{% endif %}">
+                        Last 7 Days
+                    </button>
+                    <button type="submit" name="days" value="14" class="filter-btn {% if filter_type == '14' %}active{% endif %}">
+                        Last 14 Days
+                    </button>
+                    <button type="submit" name="days" value="30" class="filter-btn {% if filter_type == '30' %}active{% endif %}">
+                        Last 30 Days
+                    </button>
+                </div>
+
+                <!-- Custom Date Range -->
+                <div class="date-inputs">
+                    <div class="date-input-group">
+                        <label>Start Date</label>
+                        <input type="date" name="start_date" value="{{ start_date }}">
+                    </div>
+                    <div class="date-input-group">
+                        <label>End Date</label>
+                        <input type="date" name="end_date" value="{{ end_date }}">
+                    </div>
+                    <button type="submit" class="apply-btn">Apply</button>
+                </div>
+            </form>
+
+            <p class="filter-info">
+                📊 Showing data from <strong>{{ start_date }}</strong> to <strong>{{ end_date }}</strong>
+            </p>
+        </div>
+
+        <div class="stats-grid">
+            <a href="/customers" style="text-decoration: none;">
+                <div class="stat-card">
+                    <div class="stat-label">Total Customers</div>
+                    <div class="stat-value">{{ analytics.customer_stats.total }}</div>
+                </div>
+            </a>
+            <div class="stat-card">
+                <div class="stat-label">Active (7 Days)</div>
+                <div class="stat-value positive">{{ analytics.customer_stats.active_7d }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Active (30 Days)</div>
+                <div class="stat-value positive">{{ analytics.customer_stats.active_30d }}</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Retention Rate</div>
+                <div class="stat-value">{{ "%.1f"|format(analytics.customer_stats.retention_rate) }}%</div>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h2>📈 P/L Trend</h2>
+                <canvas id="plTrendChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>👥 Employee Performance</h2>
+                <canvas id="employeeChart"></canvas>
+            </div>
+        </div>
+
+        <!-- Asset Performance Chart -->
+        <div class="chart-card" style="margin-bottom: 1.5rem;">
+            <h2>📦 Category Performance</h2>
+            <canvas id="assetPerformanceChart" style="max-height: 350px;"></canvas>
+            <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 2px solid rgba(71, 85, 105, 0.3);">
+                <h3 style="color: #cbd5e1; font-size: 0.875rem; font-weight: 700; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px;">🏆 Top 5 Performers</h3>
+                <div style="display: flex; gap: 1rem; flex-wrap: wrap; justify-content: center;">
+                    {% for asset in analytics.complete_asset_performance[:5] %}
+                    <div style="background: rgba(51, 65, 85, 0.4); padding: 0.5rem 1rem; border-radius: 6px; border: 1px solid {% if asset.pl >= 0 %}rgba(16, 185, 129, 0.3){% else %}rgba(239, 68, 68, 0.3){% endif %};">
+                        <span style="color: #e2e8f0; font-weight: 600; font-size: 0.875rem;">{{ asset.name }}</span>
+                        <span style="color: {% if asset.pl >= 0 %}#10b981{% else %}#ef4444{% endif %}; font-weight: 800; margin-left: 0.5rem; font-size: 0.9375rem;">${{ "%.0f"|format(asset.pl) }}</span>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Deliveries Received Chart -->
+        <div class="chart-card">
+            <h2>🚚 Deliveries by Category</h2>
+            <canvas id="vendorChart" style="max-height: 300px;"></canvas>
+        </div>
+
+        <!-- Sale vs Refund Comparison -->
+        <div class="chart-card" style="margin-top: 1.5rem;">
+            <h2>💰 Sales vs Refunds</h2>
+            <canvas id="salesRefundChart" style="max-height: 300px;"></canvas>
+        </div>
+
+        <!-- Promo Distribution -->
+        <div class="chart-card" style="margin-top: 1.5rem;">
+            <h2>🎁 Promo Distribution by Payment Method</h2>
+            <canvas id="promoChart" style="max-height: 250px;"></canvas>
+        </div>
+
+        <!-- Payment Method Preferences -->
+        <div class="chart-card" style="margin-top: 1.5rem;">
+            <h2>💳 Payment Method Preferences</h2>
+            <canvas id="paymentMethodChart" style="max-height: 250px;"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // P/L Trend Chart
+        const plData = {{ analytics.pl_trend | tojson }};
+        const plCtx = document.getElementById('plTrendChart').getContext('2d');
+        new Chart(plCtx, {
+            type: 'line',
+            data: {
+                labels: plData.map(d => d.date).reverse(),
+                datasets: [{
+                    label: 'Net P/L',
+                    data: plData.map(d => d.pl).reverse(),
+                    borderColor: '#06b6d4',
+                    backgroundColor: 'rgba(6, 182, 212, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 3,
+                    pointRadius: 4,
+                    pointHoverRadius: 6,
+                    pointBackgroundColor: '#06b6d4',
+                    pointBorderColor: '#1e293b',
+                    pointBorderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        borderColor: '#06b6d4',
+                        borderWidth: 2,
+                        titleColor: '#e2e8f0',
+                        bodyColor: '#cbd5e1'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(71, 85, 105, 0.2)'
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toFixed(0);
+                            },
+                            font: {
+                                weight: 'bold'
+                            },
+                            color: '#94a3b8'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                weight: 'bold'
+                            },
+                            color: '#94a3b8'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Employee Performance Chart
+        const employeeData = {{ analytics.employee_leaderboard | tojson }};
+        const empCtx = document.getElementById('employeeChart').getContext('2d');
+        new Chart(empCtx, {
+            type: 'bar',
+            data: {
+                labels: employeeData.map(e => e.name),
+                datasets: [{
+                    label: 'Total P/L',
+                    data: employeeData.map(e => e.total_pl),
+                    backgroundColor: employeeData.map(e => e.total_pl >= 0 ? 'rgba(6, 182, 212, 0.8)' : 'rgba(239, 68, 68, 0.8)'),
+                    borderColor: employeeData.map(e => e.total_pl >= 0 ? '#06b6d4' : '#ef4444'),
+                    borderWidth: 2,
+                    borderRadius: 8,
+                    hoverBackgroundColor: employeeData.map(e => e.total_pl >= 0 ? 'rgba(6, 182, 212, 1)' : 'rgba(239, 68, 68, 1)')
+                }]
+            },
+            options: {
+                responsive: true,
+                interaction: {
+                    intersect: false,
+                    mode: 'index'
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                        padding: 12,
+                        titleFont: {
+                            size: 14,
+                            weight: 'bold'
+                        },
+                        bodyFont: {
+                            size: 13
+                        },
+                        borderColor: '#06b6d4',
+                        borderWidth: 2,
+                        titleColor: '#e2e8f0',
+                        bodyColor: '#cbd5e1'
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        grid: {
+                            color: 'rgba(71, 85, 105, 0.2)'
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toFixed(0);
+                            },
+                            font: {
+                                weight: 'bold'
+                            },
+                            color: '#94a3b8'
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            font: {
+                                weight: 'bold'
+                            },
+                            color: '#94a3b8'
+                        }
+                    }
+                }
+            }
+        });
+
+        // Asset Performance Chart - Horizontal Bar
+        const assetData = {{ analytics.complete_asset_performance | tojson }};
+        const assetCtx = document.getElementById('assetPerformanceChart').getContext('2d');
+        new Chart(assetCtx, {
+            type: 'bar',
+            data: {
+                labels: assetData.map(a => a.name),
+                datasets: [{
+                    label: 'P/L',
+                    data: assetData.map(a => a.pl),
+                    backgroundColor: assetData.map(a => a.pl >= 0 ? 'rgba(16, 185, 129, 0.8)' : 'rgba(239, 68, 68, 0.8)'),
+                    borderColor: assetData.map(a => a.pl >= 0 ? '#10b981' : '#ef4444'),
+                    borderWidth: 2,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                indexAxis: 'y',
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                        padding: 12,
+                        borderColor: '#06b6d4',
+                        borderWidth: 2,
+                        callbacks: {
+                            label: function(context) {
+                                return 'P/L: $' + context.parsed.x.toFixed(2);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    x: {
+                        ticks: { color: '#94a3b8', font: { weight: 'bold' } },
+                        grid: { color: 'rgba(71, 85, 105, 0.3)' }
+                    },
+                    y: {
+                        ticks: { color: '#e2e8f0', font: { weight: 'bold', size: 11 } },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Deliveries Received Chart - Doughnut
+        const vendorData = {{ analytics.vendor_additions | tojson }};
+        const vendorCtx = document.getElementById('vendorChart').getContext('2d');
+        new Chart(vendorCtx, {
+            type: 'doughnut',
+            data: {
+                labels: vendorData.map(v => v.name),
+                datasets: [{
+                    data: vendorData.map(v => v.total_vendor),
+                    backgroundColor: [
+                        'rgba(6, 182, 212, 0.8)', 'rgba(245, 158, 11, 0.8)', 'rgba(16, 185, 129, 0.8)',
+                        'rgba(139, 92, 246, 0.8)', 'rgba(236, 72, 153, 0.8)', 'rgba(59, 130, 246, 0.8)',
+                        'rgba(251, 191, 36, 0.8)', 'rgba(34, 197, 94, 0.8)', 'rgba(168, 85, 247, 0.8)',
+                        'rgba(244, 63, 94, 0.8)', 'rgba(14, 165, 233, 0.8)', 'rgba(234, 179, 8, 0.8)',
+                        'rgba(20, 184, 166, 0.8)', 'rgba(192, 132, 252, 0.8)', 'rgba(251, 113, 133, 0.8)'
+                    ],
+                    borderColor: '#1e293b',
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'right',
+                        labels: { color: '#e2e8f0', font: { size: 12, weight: 'bold' }, padding: 15 }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                        padding: 12,
+                        borderColor: '#06b6d4',
+                        borderWidth: 2,
+                        callbacks: {
+                            label: function(context) {
+                                return context.label + ': $' + context.parsed.toFixed(2);
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Sale vs Refund Chart
+        const saleData = {{ analytics.sale_trend | tojson }};
+        const refundData = {{ analytics.refund_trend | tojson }};
+        
+        // Merge dates
+        const allDates = [...new Set([...saleData.map(d => d.date), ...refundData.map(d => d.date)])].sort();
+        const sales = allDates.map(date => {
+            const found = saleData.find(d => d.date === date);
+            return found ? found.sales : 0;
+        });
+        const refunds = allDates.map(date => {
+            const found = refundData.find(d => d.date === date);
+            return found ? found.amount : 0;
+        });
+        
+        const salesRefundCtx = document.getElementById('salesRefundChart').getContext('2d');
+        new Chart(salesRefundCtx, {
+            type: 'line',
+            data: {
+                labels: allDates,
+                datasets: [{
+                    label: 'Sales',
+                    data: sales,
+                    borderColor: '#10b981',
+                    backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 3
+                }, {
+                    label: 'Refunds',
+                    data: refunds,
+                    borderColor: '#ef4444',
+                    backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                    tension: 0.4,
+                    fill: true,
+                    borderWidth: 3
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        labels: { color: '#e2e8f0', font: { size: 14, weight: 'bold' } }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                        padding: 12,
+                        borderColor: '#06b6d4',
+                        borderWidth: 2,
+                        callbacks: {
+                            label: function(context) {
+                                return context.dataset.label + ': $' + context.parsed.y.toFixed(2);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: { color: '#94a3b8', font: { weight: 'bold' } },
+                        grid: { color: 'rgba(71, 85, 105, 0.3)' }
+                    },
+                    x: {
+                        ticks: { color: '#94a3b8', font: { weight: 'bold' } },
+                        grid: { color: 'rgba(71, 85, 105, 0.3)' }
+                    }
+                }
+            }
+        });
+
+        // Promo Distribution Chart
+        const promoData = {{ analytics.promo_by_method | tojson }};
+        const promoCtx = document.getElementById('promoChart').getContext('2d');
+        new Chart(promoCtx, {
+            type: 'bar',
+            data: {
+                labels: promoData.map(b => b.method),
+                datasets: [{
+                    label: 'Total Promotions',
+                    data: promoData.map(b => b.total),
+                    backgroundColor: ['rgba(245, 158, 11, 0.8)', 'rgba(6, 182, 212, 0.8)', 'rgba(139, 92, 246, 0.8)', 'rgba(236, 72, 153, 0.8)'],
+                    borderColor: ['#f59e0b', '#06b6d4', '#8b5cf6', '#ec4899'],
+                    borderWidth: 2,
+                    borderRadius: 6
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: { display: false },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                        padding: 12,
+                        borderColor: '#06b6d4',
+                        borderWidth: 2,
+                        callbacks: {
+                            label: function(context) {
+                                return 'Promotions: $' + context.parsed.y.toFixed(2);
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        ticks: { color: '#94a3b8', font: { weight: 'bold' } },
+                        grid: { color: 'rgba(71, 85, 105, 0.3)' }
+                    },
+                    x: {
+                        ticks: { color: '#e2e8f0', font: { weight: 'bold' } },
+                        grid: { display: false }
+                    }
+                }
+            }
+        });
+
+        // Payment Method Preferences Chart
+        const paymentMethodData = {{ analytics.payment_methods | tojson }};
+        const paymentMethodCtx = document.getElementById('paymentMethodChart').getContext('2d');
+        new Chart(paymentMethodCtx, {
+            type: 'doughnut',
+            data: {
+                labels: paymentMethodData.map(p => `${p.method} (${p.count})`),
+                datasets: [{
+                    data: paymentMethodData.map(p => p.count),
+                    backgroundColor: [
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(6, 182, 212, 0.8)',
+                        'rgba(139, 92, 246, 0.8)',
+                        'rgba(236, 72, 153, 0.8)'
+                    ],
+                    borderColor: [
+                        '#f59e0b',
+                        '#06b6d4',
+                        '#8b5cf6',
+                        '#ec4899'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#cbd5e1',
+                            font: {
+                                weight: 'bold'
+                            },
+                            padding: 15
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                        padding: 12,
+                        borderColor: '#06b6d4',
+                        borderWidth: 2,
+                        titleColor: '#e2e8f0',
+                        bodyColor: '#cbd5e1',
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const dataIndex = context.dataIndex;
+                                const totalAmount = paymentMethodData[dataIndex].total;
+                                return `Total: $${totalAmount.toFixed(2)}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>

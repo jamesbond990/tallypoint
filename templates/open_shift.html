@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Open Shift - {{ business_name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+
+        .shift-info {
+            background: linear-gradient(135deg, #4CAF50 0%, #45a049 100%);
+            color: white;
+            border-radius: 10px;
+            padding: 25px;
+            margin-bottom: 30px;
+        }
+
+        .shift-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .shift-info-item {
+            text-align: center;
+        }
+
+        .shift-info-item label {
+            display: block;
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+            text-transform: uppercase;
+        }
+
+        .shift-info-item .value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .section {
+            margin-bottom: 30px;
+        }
+
+        .section h3 {
+            color: #333;
+            font-size: 20px;
+            margin-bottom: 15px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #e0e0e0;
+        }
+
+        .balance-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+        }
+
+        .balance-item {
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid #e0e0e0;
+        }
+
+        .balance-item label {
+            display: block;
+            color: #666;
+            font-size: 12px;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+
+        .balance-item .value {
+            font-size: 18px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .balance-item input {
+            width: 100%;
+            padding: 8px;
+            border: 1px solid #e0e0e0;
+            border-radius: 6px;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .form-group input, .form-group textarea, .form-group select {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+        }
+
+        .form-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .customer-section {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .customer-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 10px;
+            align-items: end;
+        }
+
+        .add-customer-btn {
+            background: #4CAF50;
+            color: white;
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        .customer-item {
+            background: white;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #e0e0e0;
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            text-align: center;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-save {
+            background: #2196F3;
+            color: white;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .success-message, .error-message {
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 15px;
+            display: none;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Open Shift</h1>
+        </div>
+
+        <div class="shift-info">
+            <div class="shift-info-grid">
+                <div class="shift-info-item">
+                    <label>Employee</label>
+                    <div class="value">{{ active_shift.employee_name }}</div>
+                </div>
+                <div class="shift-info-item">
+                    <label>Shift Date</label>
+                    <div class="value">{{ active_shift.shift_date }}</div>
+                </div>
+                <div class="shift-info-item">
+                    <label>Started</label>
+                    <div class="value" style="font-size: 16px;">{{ active_shift.start_time | dual_tz }}</div>
+                </div>
+                <div class="shift-info-item">
+                    <label>Duration</label>
+                    <div class="value" id="duration">0h 0m</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="success-message" id="successMessage"></div>
+        <div class="error-message" id="errorMessage"></div>
+
+        <form id="shiftForm">
+            <input type="hidden" name="active_shift_id" value="{{ active_shift.id }}">
+
+            <div class="section">
+                <h3>Starting Balances</h3>
+                <div class="balance-grid">
+                    {% for i in range(1, num_assets + 1) %}
+                    <div class="balance-item">
+                        <label>{{ asset_names[i] }}</label>
+                        <div class="value">${{ "%.2f"|format(active_shift['asset_' ~ i ~ '_start'] or 0) }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Add Customers</h3>
+                <div class="customer-section">
+                    <div id="customerForm">
+                        <div class="customer-grid">
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Customer Name</label>
+                                <input type="text" id="customerName" placeholder="Customer name">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Amount ($)</label>
+                                <input type="number" step="0.01" id="customerAmount" placeholder="0.00">
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Payment Method</label>
+                                <select id="customerPayment">
+                                    {% for method in payment_methods %}
+                                    <option value="{{ method }}">{{ method }}</option>
+                                    {% endfor %}
+                                </select>
+                            </div>
+                            <div class="form-group" style="margin-bottom: 0;">
+                                <label>Date</label>
+                                <input type="date" id="customerDate" value="{{ now().strftime('%Y-%m-%d') }}">
+                            </div>
+                        </div>
+                        <button type="button" class="add-customer-btn" onclick="addCustomer()" style="margin-top: 15px;">+ Add Customer</button>
+                    </div>
+
+                    <div style="margin-top: 20px;">
+                        <h4 style="margin-bottom: 10px; color: #666;">Customers Added:</h4>
+                        <div id="customersContainer"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Ending Balances</h3>
+                <div class="balance-grid">
+                    {% for i in range(1, num_assets + 1) %}
+                    <div class="balance-item">
+                        <label for="asset_{{ i }}">{{ asset_names[i] }}</label>
+                        <input type="number" step="0.01" id="asset_{{ i }}" name="asset_{{ i }}" value="0">
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="section">
+                <h3>Deliveries Received</h3>
+                <div class="balance-grid">
+                    {% for i in range(1, num_assets + 1) %}
+                    <div class="balance-item">
+                        <label for="vendor_{{ i }}">{{ asset_names[i] }}</label>
+                        <input type="number" step="0.01" id="vendor_{{ i }}" name="vendor_{{ i }}" value="0">
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <div class="section">
+                <div class="form-group">
+                    <label for="total_refund">Total Refund ($)</label>
+                    <input type="number" step="0.01" id="total_refund" name="total_refund" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="transaction_error">Adjustments / Write-offs ($)</label>
+                    <input type="number" step="0.01" id="transaction_error" name="transaction_error" value="0">
+                </div>
+
+                <div class="form-group">
+                    <label for="notes">Notes</label>
+                    <textarea id="notes" name="notes" placeholder="Add notes...">{{ active_shift.notes or '' }}</textarea>
+                </div>
+            </div>
+
+            <div class="button-group">
+                <a href="{{ url_for('index') }}" class="btn btn-secondary">Cancel</a>
+                <button type="button" onclick="saveProgress()" class="btn btn-save">Save Progress</button>
+                <button type="button" onclick="completeShift()" class="btn btn-primary">Complete Shift</button>
+            </div>
+        </form>
+    </div>
+
+    <script>
+        const activeShiftId = {{ active_shift.id }};
+
+        function updateDuration() {
+            const start = new Date('{{ active_shift.start_time }}');
+            const now = new Date();
+            const diff = now - start;
+            const hours = Math.floor(diff / 3600000);
+            const minutes = Math.floor((diff % 3600000) / 60000);
+            document.getElementById('duration').textContent = hours + 'h ' + minutes + 'm';
+        }
+        updateDuration();
+        setInterval(updateDuration, 60000);
+
+        async function loadCustomers() {
+            try {
+                const response = await fetch(`/api/shift/customers?active_shift_id=${activeShiftId}`);
+                const data = await response.json();
+                if (data.success) {
+                    const container = document.getElementById('customersContainer');
+                    if (data.customers.length === 0) {
+                        container.innerHTML = '<p style="color: #999; text-align: center; padding: 20px;">No customers added yet</p>';
+                    } else {
+                        container.innerHTML = data.customers.map(c => `
+                            <div class="customer-item">
+                                <div>${c.customer_name}</div>
+                                <div style="color: #4CAF50; font-weight: 600;">$${parseFloat(c.amount).toFixed(2)}</div>
+                                <div>${c.payment_method}</div>
+                                <div>${c.sale_date}</div>
+                            </div>
+                        `).join('');
+                    }
+                }
+            } catch (error) {
+                console.error('Error loading customers:', error);
+            }
+        }
+
+        async function addCustomer() {
+            const name = document.getElementById('customerName').value.trim();
+            const amount = document.getElementById('customerAmount').value;
+            
+            if (!name || !amount) {
+                showError('Please enter customer name and amount');
+                return;
+            }
+
+            try {
+                const response = await fetch('/api/shift/add-customer', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        active_shift_id: activeShiftId,
+                        customer_name: name,
+                        amount: parseFloat(amount),
+                        payment_method: document.getElementById('customerPayment').value,
+                        sale_date: document.getElementById('customerDate').value
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    showSuccess('Customer added!');
+                    document.getElementById('customerName').value = '';
+                    document.getElementById('customerAmount').value = '';
+                    loadCustomers();
+                } else {
+                    showError(data.error);
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            }
+        }
+
+        async function saveProgress() {
+            const notes = document.getElementById('notes').value;
+            
+            try {
+                const response = await fetch('/api/shift/update-notes', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify({
+                        active_shift_id: activeShiftId,
+                        notes: notes
+                    })
+                });
+                
+                const data = await response.json();
+                if (data.success) {
+                    showSuccess('Progress saved!');
+                } else {
+                    showError(data.error);
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            }
+        }
+
+        async function completeShift() {
+            if (!confirm('Complete this shift? This cannot be undone.')) return;
+
+            const formData = new FormData(document.getElementById('shiftForm'));
+            const data = {
+                active_shift_id: activeShiftId,
+                ending_balances: {},
+                vendor_additions: {},
+                total_refund: parseFloat(formData.get('total_refund') || 0),
+                transaction_error: parseFloat(formData.get('transaction_error') || 0),
+                notes: formData.get('notes') || '',
+                customers: []
+            };
+
+            for (let i = 1; i <= {{ num_assets }}; i++) {
+                data.ending_balances[`asset_${i}`] = parseFloat(formData.get(`asset_${i}`) || 0);
+                data.vendor_additions[`vendor_${i}`] = parseFloat(formData.get(`vendor_${i}`) || 0);
+            }
+
+            try {
+                const response = await fetch('/api/shift/sign-out', {
+                    method: 'POST',
+                    headers: {'Content-Type': 'application/json'},
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                if (result.success) {
+                    window.location.href = '/';
+                } else {
+                    showError(result.error);
+                }
+            } catch (error) {
+                showError('Error: ' + error.message);
+            }
+        }
+
+        function showSuccess(msg) {
+            const el = document.getElementById('successMessage');
+            el.textContent = msg;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 3000);
+        }
+
+        function showError(msg) {
+            const el = document.getElementById('errorMessage');
+            el.textContent = msg;
+            el.style.display = 'block';
+            setTimeout(() => el.style.display = 'none', 5000);
+        }
+
+        loadCustomers();
+    </script>
+</body>
+</html>

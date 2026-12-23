@@ -1,0 +1,1284 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+    <meta http-equiv="Pragma" content="no-cache">
+    <meta http-equiv="Expires" content="0">
+    <title>Shift History - {{ business_name }}</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1f2e 0%, #2d3748 50%, #1a1f2e 100%);
+            padding: 1rem;
+            min-height: 100vh;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(16, 185, 129, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(6, 182, 212, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 1.25rem 1.75rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .header h1 {
+            color: #e2e8f0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+        
+        .btn-new {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+            font-size: 0.875rem;
+        }
+        
+        .btn-new:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+            background: linear-gradient(135deg, #059669 0%, #047857 100%);
+        }
+        
+        .shift-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .shift-card:hover {
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.15);
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+        
+        .shift-summary {
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            position: relative;
+            transition: background 0.2s;
+            user-select: none;
+        }
+        
+        .shift-summary:hover {
+            background: rgba(51, 65, 85, 0.5);
+        }
+        
+        .shift-summary:active {
+            background: rgba(51, 65, 85, 0.7);
+        }
+        
+        .shift-info {
+            display: flex;
+            flex-direction: column;
+            gap: 0.375rem;
+        }
+        
+        .shift-date {
+            font-weight: 600;
+            color: #e2e8f0;
+            font-size: 0.9375rem;
+        }
+        
+        .shift-employee {
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+        
+        .shift-pl {
+            font-size: 1.25rem;
+            font-weight: 700;
+        }
+        
+        .pl-positive { 
+            color: #10b981;
+        }
+        .pl-negative { 
+            color: #ef4444;
+        }
+        
+        .btn-edit-small {
+            position: absolute;
+            right: 3rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+            color: white;
+            padding: 0.4rem 0.875rem;
+            border-radius: 6px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.8125rem;
+            transition: all 0.3s;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.3);
+        }
+        
+        .btn-edit-small:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+        }
+        
+        .btn-summary-small {
+            position: absolute;
+            right: 8rem;
+            top: 50%;
+            transform: translateY(-50%);
+            background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%);
+            color: white;
+            border: none;
+            padding: 0.4rem 0.875rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.8125rem;
+            transition: all 0.3s;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3);
+            cursor: pointer;
+        }
+        
+        .btn-summary-small:hover {
+            transform: translateY(-50%) scale(1.05);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.4);
+        }
+        
+        .expand-icon {
+            font-size: 1.25rem;
+            color: #64748b;
+        }
+        
+        .shift-details {
+            padding: 1.25rem;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(71, 85, 105, 0.3);
+            display: none;
+        }
+        
+        .shift-details.active {
+            display: block;
+        }
+        
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.25rem;
+        }
+        
+        .results-table th {
+            background: rgba(51, 65, 85, 0.5);
+            padding: 0.625rem;
+            text-align: left;
+            font-weight: 700;
+            color: #cbd5e1;
+            border-bottom: 2px solid rgba(71, 85, 105, 0.5);
+            font-size: 0.8125rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .results-table td {
+            padding: 0.625rem;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.2);
+            font-size: 0.8125rem;
+            color: #cbd5e1;
+        }
+        
+        .number-cell {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+        
+        .totals-row {
+            background: rgba(51, 65, 85, 0.6) !important;
+            font-weight: 800;
+        }
+        
+        .totals-row td {
+            border-top: 2px solid #10b981;
+            padding-top: 0.875rem;
+            color: #e2e8f0;
+        }
+        
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 0.875rem;
+            margin: 1.25rem 0;
+        }
+        
+        .summary-item {
+            text-align: center;
+            padding: 0.875rem;
+            background: rgba(30, 41, 59, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 8px;
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .summary-item .label {
+            color: #94a3b8;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .summary-item .value {
+            font-size: 1.25rem;
+            font-weight: 800;
+            margin-top: 0.5rem;
+        }
+        
+        .notes-display {
+            background: rgba(245, 158, 11, 0.1);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            padding: 0.875rem;
+            border-radius: 8px;
+            margin-top: 0.875rem;
+            box-shadow: 0 2px 8px rgba(245, 158, 11, 0.1);
+        }
+        
+        .notes-display h4 {
+            color: #fbbf24;
+            margin-bottom: 0.5rem;
+            font-size: 0.8125rem;
+            font-weight: 700;
+        }
+        
+        .notes-display p {
+            color: #cbd5e1;
+            line-height: 1.5;
+            font-size: 0.8125rem;
+            font-weight: 400;
+        }
+        
+        .empty-state {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+        }
+        
+        .empty-state h2 {
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+
+        .search-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 1.25rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            margin-bottom: 1.5rem;
+        }
+
+        .search-form {
+            margin-bottom: 0.75rem;
+        }
+
+        .search-grid {
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr auto;
+            gap: 0.75rem;
+        }
+
+        .search-input {
+            padding: 0.625rem;
+            border: 1px solid rgba(71, 85, 105, 0.4);
+            border-radius: 6px;
+            font-size: 0.875rem;
+            background: rgba(15, 23, 42, 0.6);
+            color: #e2e8f0;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: rgba(16, 185, 129, 0.5);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1);
+        }
+
+        .btn-search {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 0.625rem 1.25rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.875rem;
+        }
+
+        .btn-search:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+        }
+
+        .btn-clear {
+            color: #ef4444;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.8125rem;
+        }
+
+        .bulk-actions {
+            background: rgba(245, 158, 11, 0.1);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+            padding: 0.875rem;
+            border-radius: 8px;
+            margin-bottom: 0.875rem;
+        }
+
+        .btn-bulk-toggle {
+            background: rgba(51, 65, 85, 0.6);
+            border: 1px solid rgba(71, 85, 105, 0.4);
+            color: #cbd5e1;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 0.875rem;
+        }
+
+        .btn-bulk-toggle:hover {
+            background: rgba(51, 65, 85, 0.8);
+        }
+
+        .btn-bulk-delete {
+            background: #ef4444;
+            color: white;
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .btn-bulk-cancel {
+            background: rgba(51, 65, 85, 0.6);
+            border: 1px solid rgba(71, 85, 105, 0.4);
+            color: #cbd5e1;
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            font-weight: 600;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .shift-checkbox {
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            margin-right: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .shift-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+            
+            .summary-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .btn-edit-small {
+                position: static;
+                transform: none;
+                margin-top: 0.5rem;
+            }
+
+            .search-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .asset-table-container {
+                overflow-x: auto;
+                -webkit-overflow-scrolling: touch;
+            }
+
+            .asset-table-container table {
+                min-width: 480px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📋 {{ business_name }} - Shift History <span style="font-size: 0.5rem; color: #64748b; font-weight: 400;">(v2.1)</span></h1>
+            <div style="display: flex; gap: 0.5rem;">
+                <a href="/" class="btn-new" style="background: rgba(96, 125, 139, 0.15); color: #546e7a;">🏠 Dashboard</a>
+                <a href="/entry" class="btn-new">📝 New Entry</a>
+            </div>
+        </div>
+
+        <!-- P/L Chart -->
+        <div style="background: rgba(30, 41, 59, 0.8); backdrop-filter: blur(20px); border: 1px solid rgba(71, 85, 105, 0.3); padding: 1.5rem; border-radius: 12px; margin-bottom: 1.5rem; box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+                <h2 style="color: #e2e8f0; font-size: 1.125rem; font-weight: 700;">📈 P/L Trend</h2>
+                <div style="display: flex; gap: 0.5rem;">
+                    <button onclick="loadChartData(7)" style="background: rgba(51, 65, 85, 0.6); color: #cbd5e1; border: 1px solid rgba(71, 85, 105, 0.4); padding: 0.375rem 0.75rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8125rem;">7d</button>
+                    <button onclick="loadChartData(14)" style="background: rgba(51, 65, 85, 0.6); color: #cbd5e1; border: 1px solid rgba(71, 85, 105, 0.4); padding: 0.375rem 0.75rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8125rem;">14d</button>
+                    <button onclick="loadChartData(30)" style="background: rgba(51, 65, 85, 0.6); color: #cbd5e1; border: 1px solid rgba(71, 85, 105, 0.4); padding: 0.375rem 0.75rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8125rem;">30d</button>
+                </div>
+            </div>
+            <canvas id="plChart" style="max-height: 200px;"></canvas>
+        </div>
+
+        <div class="search-card">
+            <form method="GET" action="/history/search" class="search-form">
+                <div class="search-grid">
+                    <input type="text" name="q" placeholder="Search employee or notes..." value="{{ search_query or '' }}" class="search-input">
+                    <input type="date" name="start_date" id="start_date" placeholder="Start Date" value="{{ start_date or '' }}" class="search-input">
+                    <input type="date" name="end_date" id="end_date" placeholder="End Date" value="{{ end_date or '' }}" class="search-input">
+                    <button type="submit" class="btn-search">🔍 Search</button>
+                </div>
+                <div style="display: flex; gap: 0.5rem; margin-top: 0.75rem; align-items: center;">
+                    <span style="color: #94a3b8; font-size: 0.8125rem; font-weight: 600; margin-right: 0.5rem;">Quick Filters:</span>
+                    <button type="button" onclick="setDatePreset(7)" style="background: rgba(51, 65, 85, 0.6); color: #cbd5e1; border: 1px solid rgba(71, 85, 105, 0.4); padding: 0.375rem 0.75rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8125rem; transition: all 0.3s;">7 days</button>
+                    <button type="button" onclick="setDatePreset(14)" style="background: rgba(51, 65, 85, 0.6); color: #cbd5e1; border: 1px solid rgba(71, 85, 105, 0.4); padding: 0.375rem 0.75rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8125rem; transition: all 0.3s;">14 days</button>
+                    <button type="button" onclick="setDatePreset(30)" style="background: rgba(51, 65, 85, 0.6); color: #cbd5e1; border: 1px solid rgba(71, 85, 105, 0.4); padding: 0.375rem 0.75rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.8125rem; transition: all 0.3s;">30 days</button>
+                </div>
+            </form>
+            {% if search_query or start_date or end_date %}
+            <a href="/history" class="btn-clear">✕ Clear Filters</a>
+            {% endif %}
+        </div>
+
+        <div class="bulk-actions" id="bulkActions" style="display: none;">
+            <form method="POST" action="/bulk/delete" id="bulkForm" onsubmit="return confirmBulkDelete();">
+                <div style="display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+                    <span id="selectedCount" style="color: #546e7a; font-weight: 600;">0 selected</span>
+                    <input 
+                        type="password" 
+                        name="admin_password" 
+                        id="adminPassword" 
+                        placeholder="Admin password" 
+                        style="padding: 0.5rem 1rem; border: 2px solid rgba(239, 68, 68, 0.3); border-radius: 8px; font-weight: 600;"
+                        required
+                    >
+                    <button type="submit" class="btn-bulk-delete">🗑️ Delete Selected</button>
+                    <button type="button" class="btn-bulk-cancel" onclick="cancelBulkMode()">Cancel</button>
+                </div>
+            </form>
+        </div>
+
+        <div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+            <button onclick="toggleBulkMode()" class="btn-bulk-toggle" id="bulkToggle">☑️ Select Multiple</button>
+        </div>
+        
+        {% if grouped_by_day %}
+            {% for day_group in grouped_by_day %}
+            <!-- Day Divider -->
+            <div style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(16, 185, 129, 0.1) 100%); padding: 0.875rem 1.25rem; border-radius: 10px; margin-bottom: 0.75rem; border: 1px solid rgba(6, 182, 212, 0.3); display: flex; justify-content: space-between; align-items: center;">
+                <div>
+                    <h3 style="color: #e2e8f0; font-size: 1.0625rem; font-weight: 700; margin-bottom: 0.25rem;">📅 {{ day_group.date }}</h3>
+                    <p style="color: #94a3b8; font-size: 0.8125rem; font-weight: 500;">{{ day_group.shift_count }} shifts</p>
+                </div>
+                <div style="text-align: right;">
+                    <div style="color: #94a3b8; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.25rem;">Daily Total</div>
+                    <div style="font-size: 1.25rem; font-weight: 800; {% if day_group.daily_pl >= 0 %}color: #10b981;{% else %}color: #ef4444;{% endif %}">
+                        ${{ "%.2f"|format(day_group.daily_pl) }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Shifts for this day -->
+            {% for item in day_group.shifts %}
+            <div class="shift-card" data-shift-id="{{ item.shift.id }}">
+                <div class="shift-summary">
+                    <input type="checkbox" class="shift-checkbox" data-shift-id="{{ item.shift.id }}" style="display: none;" onclick="event.stopPropagation(); updateBulkCount();">
+                    
+                    <!-- LEFT: Basic Info -->
+                    <div class="shift-info" style="flex: 0 0 200px;">
+                        <div class="shift-date">📅 {{ item.shift.shift_date }}</div>
+                        <div class="shift-employee">👤 {{ item.shift.employee_name }}</div>
+                        <div style="color: #94a3b8; font-size: 0.8125rem; margin-top: 0.25rem;">
+                            {{ item.shift.shift_time.split()[1].split('.')[0] if item.shift.shift_time and ' ' in item.shift.shift_time else '' }}
+                        </div>
+                    </div>
+                    
+                    <!-- CENTER: Validation Status & Key Metrics -->
+                    <div style="flex: 1; display: flex; flex-direction: column; gap: 0.75rem; padding: 0 1rem;">
+                        {% if item.validation %}
+                        <!-- Validation Badge -->
+                        <div>
+                            {% if item.validation.phase1_passed == True %}
+                            <span style="display: inline-block; background: rgba(16, 185, 129, 0.15); border: 1px solid #10b981; padding: 0.25rem 0.625rem; border-radius: 4px; font-size: 0.6875rem; font-weight: 700; color: #10b981; text-transform: uppercase; letter-spacing: 0.5px;">
+                                ✓ Verified
+                            </span>
+                            {% elif item.validation.phase1_passed == False %}
+                            <span style="display: inline-block; background: rgba(239, 68, 68, 0.15); border: 1px solid #ef4444; padding: 0.25rem 0.625rem; border-radius: 4px; font-size: 0.6875rem; font-weight: 700; color: #ef4444; text-transform: uppercase; letter-spacing: 0.5px;">
+                                ⚠️ Mismatch
+                            </span>
+                            {% elif item.validation.phase1_passed == None %}
+                            <span style="display: inline-block; background: rgba(100, 116, 139, 0.15); border: 1px solid #64748b; padding: 0.25rem 0.625rem; border-radius: 4px; font-size: 0.6875rem; font-weight: 700; color: #64748b; text-transform: uppercase; letter-spacing: 0.5px;">
+                                ⓘ No Baseline
+                            </span>
+                            {% endif %}
+                        </div>
+                        
+                        <!-- Key Metrics Grid -->
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.75rem; font-size: 0.8125rem;">
+                            {% if item.calc %}
+                            <div>
+                                <div style="color: #64748b; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.125rem;">Stock P/L</div>
+                                <div style="color: {% if item.calc.total_pl == 0 %}#94a3b8{% elif item.calc.total_pl >= 0 %}#10b981{% else %}#ef4444{% endif %}; font-weight: 700; font-size: 0.9375rem;">${{ "%.2f"|format(item.calc.total_pl) }}</div>
+                            </div>
+                            {% endif %}
+                            
+                            {% if item.validation and item.validation.expected_cash_pl is not none %}
+                            <div>
+                                <div style="color: #64748b; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.125rem;">Expected Cash</div>
+                                <div style="color: {% if item.validation.expected_cash_pl == 0 %}#94a3b8{% elif item.validation.expected_cash_pl >= 0 %}#10b981{% else %}#ef4444{% endif %}; font-weight: 700; font-size: 0.9375rem;">${{ "%.2f"|format(item.validation.expected_cash_pl) }}</div>
+                            </div>
+                            {% elif item.validation and item.validation.phase1_passed == False %}
+                            <div>
+                                <div style="color: #64748b; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.125rem;">Expected Cash</div>
+                                <div style="color: #ef4444; font-weight: 700; font-size: 0.8125rem;">INVALID</div>
+                            </div>
+                            {% endif %}
+                            
+                            <div>
+                                <div style="color: #64748b; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.125rem;">Sales</div>
+                                <div style="color: {% if item.total_sales == 0 %}#94a3b8{% else %}#10b981{% endif %}; font-weight: 700; font-size: 0.9375rem;">${{ "%.2f"|format(item.total_sales) }}</div>
+                            </div>
+                            
+                            <div>
+                                <div style="color: #64748b; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.125rem;">Refunds</div>
+                                <div style="color: {% if item.total_refund == 0 %}#94a3b8{% else %}#ef4444{% endif %}; font-weight: 700; font-size: 0.9375rem;">${{ "%.2f"|format(item.total_refund) }}</div>
+                            </div>
+                            
+                            {% if item.validation and item.validation.stock_delta is not none %}
+                            <div>
+                                <div style="color: #64748b; font-size: 0.6875rem; text-transform: uppercase; letter-spacing: 0.3px; margin-bottom: 0.125rem;">Delta</div>
+                                <div style="color: {% if item.validation.stock_delta|abs < 0.01 %}#10b981{% elif item.validation.stock_delta > 0 %}#ef4444{% else %}#ef4444{% endif %}; font-weight: 700; font-size: 0.9375rem;">
+                                    {% if item.validation.stock_delta > 0.01 %}+{% endif %}${{ "%.2f"|format(item.validation.stock_delta) }}
+                                    {% if item.validation.stock_delta|abs < 0.01 %}✓{% else %}⚠️{% endif %}
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <!-- RIGHT: Action Buttons -->
+                    {% set recent_shifts = day_group.shifts[:2] %}
+                    {% if item in recent_shifts %}
+                    <div style="flex: 0 0 auto; display: flex; gap: 0.5rem; align-items: center;">
+                        <a href="/results/{{ item.shift.id }}" onclick="event.stopPropagation();" style="background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); color: white; text-decoration: none; padding: 0.5rem 0.75rem; border-radius: 6px; font-weight: 600; font-size: 0.8125rem; box-shadow: 0 2px 6px rgba(6, 182, 212, 0.3); transition: all 0.2s; display: inline-block;">📊</a>
+                        <a href="/edit/{{ item.shift.id }}" onclick="event.stopPropagation();" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%); color: white; text-decoration: none; padding: 0.5rem 0.75rem; border-radius: 6px; font-weight: 600; font-size: 0.8125rem; box-shadow: 0 2px 6px rgba(245, 158, 11, 0.3); transition: all 0.2s; display: inline-block;">✏️</a>
+                    </div>
+                    {% endif %}
+                    
+                    <span class="expand-icon" style="margin-left: 1rem;">▼</span>
+                </div>
+                
+                {% if item.calc %}
+                <div class="shift-details">
+                    <!-- Two-Phase Validation Details -->
+                    {% if item.validation %}
+                    <div style="background: {% if item.validation.phase1_passed %}rgba(16, 185, 129, 0.1){% else %}rgba(239, 68, 68, 0.1){% endif %}; border: 2px solid {% if item.validation.phase1_passed %}#10b981{% else %}#ef4444{% endif %}; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                        <div style="color: {% if item.validation.phase1_passed %}#10b981{% else %}#ef4444{% endif %}; font-weight: 700; font-size: 0.875rem; margin-bottom: 0.75rem; text-transform: uppercase;">
+                            {% if item.validation.phase1_passed %}
+                            ✓ Phase 1: Sale Completeness PASSED
+                            {% else %}
+                            ⚠️ Phase 1: Sale Completeness FAILED
+                            {% endif %}
+                        </div>
+                        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 0.75rem; font-size: 0.8125rem;">
+                            <div>
+                                <span style="color: #94a3b8;">Implied Stock In:</span>
+                                <span style="color: #e2e8f0; font-weight: 600; margin-left: 0.5rem;">${{ "%.2f"|format(item.validation.implied_stock_out) }}</span>
+                            </div>
+                            <div>
+                                <span style="color: #94a3b8;">Reported Stock In:</span>
+                                <span style="color: #e2e8f0; font-weight: 600; margin-left: 0.5rem;">${{ "%.2f"|format(item.validation.reported_stock_out) }}</span>
+                            </div>
+                            <div>
+                                <span style="color: #94a3b8;">Delta Stock:</span>
+                                <span style="color: {% if item.validation.stock_delta|abs < 0.01 %}#10b981{% else %}#ef4444{% endif %}; font-weight: 700; margin-left: 0.5rem;">${{ "%.2f"|format(item.validation.stock_delta) }}</span>
+                            </div>
+                        </div>
+                        <div style="color: #cbd5e1; font-size: 0.75rem; margin-top: 0.75rem; padding-top: 0.75rem; border-top: 1px solid rgba(148, 163, 184, 0.2);">
+                            {% if not item.validation.phase1_passed and item.validation.stock_delta is not none %}
+                            <div style="font-size: 0.875rem; font-weight: 800; color: #ef4444; margin-bottom: 0.25rem;">
+                                {% if item.validation.stock_delta > 0 %}
+                                ⚠️ Missing ${{ "%.2f"|format(item.validation.stock_delta) }} in sales
+                                {% else %}
+                                ⚠️ Over-reported ${{ "%.2f"|format(item.validation.stock_delta|abs) }} in sales
+                                {% endif %}
+                            </div>
+                            {% else %}
+                            {{ item.validation.validation_message }}
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endif %}
+                    
+                    <!-- Asset-Based Calculations Section -->
+                    <div style="margin-bottom: 1.25rem;">
+                        <h4 style="color: #10b981; font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.375rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <span>📊 Stock-Based P/L</span>
+                        </h4>
+                        <p style="color: #64748b; font-size: 0.75rem; margin-bottom: 0.75rem; line-height: 1.4;">
+                            Calculated from stock counts: (Previous + Received) - Current
+                        </p>
+                    </div>
+                    
+                    <div class="summary-grid" style="grid-template-columns: 1fr 1fr;">
+                        <div class="summary-item">
+                            <div class="label">Stock P/L</div>
+                            <div class="value {% if item.calc.total_pl >= 0 %}pl-positive{% else %}pl-negative{% endif %}">
+                                ${{ "%.2f"|format(item.calc.total_pl) }}
+                            </div>
+                        </div>
+                        
+                        {% if item.calc.transaction_error and item.calc.transaction_error != 0 %}
+                        <div class="summary-item">
+                            <div class="label">Adjustments</div>
+                            <div class="value" style="color: #f59e0b;">
+                                ${{ "%.2f"|format(item.calc.transaction_error) }}
+                            </div>
+                            <div style="font-size: 0.7rem; color: #64748b; margin-top: 0.25rem;">Already in Stock P/L</div>
+                        </div>
+                        {% endif %}
+                    </div>
+                    
+                    <button onclick="toggleAssetTable(this)" style="background: rgba(51, 65, 85, 0.6); color: #cbd5e1; border: 1px solid rgba(71, 85, 105, 0.4); padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer; width: 100%; margin: 1rem 0; font-size: 0.875rem;">
+                        📊 Show Category Details
+                    </button>
+                    
+                    <div class="asset-table-container" style="display: none;">
+                    <table class="results-table">
+                        <thead>
+                            <tr>
+                                <th>Category</th>
+                                <th style="text-align: right;">Previous</th>
+                                <th style="text-align: right;">Current</th>
+                                <th style="text-align: right;">Received +</th>
+                                <th style="text-align: right;">P/L</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for asset in item.calc.assets %}
+                            <tr>
+                                <td style="font-weight: 600;">{{ asset.name }}</td>
+                                <td class="number-cell">{{ "%.2f"|format(asset.previous) }}</td>
+                                <td class="number-cell">{{ "%.2f"|format(asset.current) }}</td>
+                                <td class="number-cell" style="color: #f59e0b;">{{ "%.2f"|format(asset.vendor) }}</td>
+                                <td class="number-cell {% if asset.is_profit %}pl-positive{% else %}pl-negative{% endif %}">
+                                    {{ "%.2f"|format(asset.pl) }}
+                                </td>
+                            </tr>
+                            {% endfor %}
+                            
+                            <tr class="totals-row">
+                                <td style="font-weight: 700;">TOTALS</td>
+                                <td class="number-cell">{{ "%.2f"|format(item.calc.total_previous) }}</td>
+                                <td class="number-cell">{{ "%.2f"|format(item.calc.total_current) }}</td>
+                                <td class="number-cell" style="color: #f59e0b;">{{ "%.2f"|format(item.calc.total_vendor) }}</td>
+                                <td class="number-cell {% if item.calc.total_pl >= 0 %}pl-positive{% else %}pl-negative{% endif %}">
+                                    {{ "%.2f"|format(item.calc.total_pl) }}
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    </div>
+                    
+                    <!-- Cash-Based Validation Section -->
+                    <div style="margin-top: 1.5rem; padding-top: 1.25rem; border-top: 2px solid rgba(71, 85, 105, 0.3);">
+                        <h4 style="color: #06b6d4; font-size: 0.8125rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.375rem; display: flex; align-items: center; gap: 0.5rem;">
+                            <span>💵 Cash-Based Validation</span>
+                        </h4>
+                        <p style="color: #64748b; font-size: 0.75rem; margin-bottom: 0.75rem; line-height: 1.4;">
+                            Independent verification using actual cash flow: Sales - Refunds
+                        </p>
+                    </div>
+                    
+                    <div class="summary-grid">
+                        <div class="summary-item">
+                            <div class="label">Expected Cash P/L</div>
+                            {% if item.validation and item.validation.expected_cash_pl is not none %}
+                            <div class="value {% if item.validation.expected_cash_pl >= 0 %}pl-positive{% else %}pl-negative{% endif %}">
+                                ${{ "%.2f"|format(item.validation.expected_cash_pl) }}
+                            </div>
+                            {% else %}
+                            <div class="value" style="color: #ef4444; font-size: 0.8125rem;">
+                                N/A - Phase 1 Failed
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="summary-item">
+                            <div class="label">Validation Status</div>
+                            {% if item.validation %}
+                                {% if item.validation.phase1_passed == True %}
+                                <div class="value" style="color: #10b981; font-size: 0.9375rem;">
+                                    ✓ VERIFIED
+                                </div>
+                                {% elif item.validation.phase1_passed == False %}
+                                <div class="value" style="color: #ef4444; font-size: 0.9375rem;">
+                                    ⚠️ MISMATCH
+                                </div>
+                                {% else %}
+                                <div class="value" style="color: #64748b; font-size: 0.8125rem;">
+                                    No Baseline
+                                </div>
+                                {% endif %}
+                            {% else %}
+                            <div class="value" style="color: #64748b; font-size: 0.9375rem;">
+                                N/A
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="summary-item">
+                            <div class="label">Sale Delta</div>
+                            {% if item.validation and item.validation.stock_delta is not none %}
+                            <div class="value {% if item.validation.stock_delta|abs < 0.01 %}pl-positive{% else %}pl-negative{% endif %}">
+                                ${{ "%.2f"|format(item.validation.stock_delta) }}
+                            </div>
+                            {% else %}
+                            <div class="value" style="color: #64748b;">
+                                N/A
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    {% if item.shift.notes %}
+                    <div class="notes-display">
+                        <h4>📝 NOTES:</h4>
+                        <p>{{ item.shift.notes }}</p>
+                    </div>
+                    {% endif %}
+
+                    <!-- Delete Button (Password Protected) -->
+                    <div style="margin-top: 1.25rem; padding-top: 1.25rem; border-top: 2px solid rgba(239, 68, 68, 0.2);">
+                        <button onclick="showDeleteModal({{ item.shift.id }}, '{{ item.shift.shift_date }}', '{{ item.shift.employee_name }}')" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; border: none; padding: 0.625rem 1.25rem; border-radius: 6px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3); transition: all 0.3s; font-size: 0.875rem;">
+                            🗑️ Delete This Shift
+                        </button>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            {% endfor %}
+            <!-- End of day group -->
+            {% endfor %}
+        {% else %}
+        <div class="empty-state">
+            <h2>No shift history yet</h2>
+            <p>Start by creating your first shift entry!</p>
+            <a href="/entry" class="btn-new" style="margin-top: 1.5rem;">📝 New Entry</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Delete Shift Modal -->
+    <div id="deleteModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="modal-content" style="background: rgba(30, 41, 59, 0.98); backdrop-filter: blur(20px); border: 1px solid rgba(71, 85, 105, 0.5); padding: 2rem; border-radius: 12px; max-width: 500px; width: 90%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid rgba(71, 85, 105, 0.3);">
+                <h2 style="color: #ef4444; font-size: 1.5rem; font-weight: 700;">⚠️ Delete Shift</h2>
+                <button onclick="closeDeleteModal()" style="background: rgba(239, 68, 68, 0.15); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.3); padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer;">✕</button>
+            </div>
+            <div>
+                <p style="color: #cbd5e1; margin-bottom: 1.25rem; font-weight: 500;" id="deleteMessage">
+                    Are you sure you want to delete this shift?
+                </p>
+                
+                <form method="POST" action="/delete-shift" id="deleteForm">
+                    <input type="hidden" name="shift_id" id="deleteShiftId">
+                    
+                    <div style="margin-bottom: 1.25rem;">
+                        <label style="display: block; color: #cbd5e1; font-weight: 600; margin-bottom: 0.5rem;">Admin Password:</label>
+                        <input 
+                            type="password" 
+                            name="admin_password" 
+                            id="deletePassword" 
+                            placeholder="Enter admin password" 
+                            required
+                            style="width: 100%; padding: 0.625rem; border: 2px solid rgba(239, 68, 68, 0.3); border-radius: 6px; font-size: 0.875rem; background: rgba(15, 23, 42, 0.6); color: #e2e8f0;"
+                        >
+                    </div>
+                    
+                    <div style="background: rgba(239, 68, 68, 0.15); padding: 0.875rem; border-radius: 8px; border-left: 4px solid #ef4444; margin-bottom: 1.25rem;">
+                        <strong style="color: #ef4444;">⚠️ Warning:</strong>
+                        <p style="color: #cbd5e1; margin-top: 0.5rem; font-size: 0.8125rem;">This action cannot be undone. The shift and all associated customer records will be permanently deleted.</p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 0.875rem;">
+                        <button type="submit" style="flex: 1; background: #ef4444; color: white; border: none; padding: 0.625rem 1.25rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.875rem;">
+                            🗑️ Delete
+                        </button>
+                        <button type="button" onclick="closeDeleteModal()" style="flex: 1; background: rgba(51, 65, 85, 0.6); color: #cbd5e1; border: 1px solid rgba(71, 85, 105, 0.4); padding: 0.625rem 1.25rem; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 0.875rem;">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Summary Modal -->
+    <div id="summaryModal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.8); backdrop-filter: blur(8px); z-index: 1001; align-items: center; justify-content: center; overflow-y: auto; padding: 2rem;">
+        <div style="background: rgba(30, 41, 59, 0.98); backdrop-filter: blur(20px); border: 1px solid rgba(71, 85, 105, 0.5); padding: 2rem; border-radius: 12px; max-width: 600px; width: 90%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5); margin: auto;">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem; padding-bottom: 1rem; border-bottom: 2px solid rgba(71, 85, 105, 0.3);">
+                <h2 style="color: #06b6d4; font-size: 1.5rem; font-weight: 700;">📊 Shift Summary</h2>
+                <button onclick="closeSummaryModal()" style="background: rgba(6, 182, 212, 0.15); color: #06b6d4; border: 1px solid rgba(6, 182, 212, 0.3); padding: 0.5rem 1rem; border-radius: 6px; font-weight: 600; cursor: pointer;">✕</button>
+            </div>
+            <div id="summaryContent" style="color: #e2e8f0;"></div>
+        </div>
+    </div>
+    
+    <script>
+        function setDatePreset(days) {
+            const today = new Date();
+            const startDate = new Date(today);
+            startDate.setDate(today.getDate() - days);
+            
+            // Format dates as YYYY-MM-DD
+            const formatDate = (date) => {
+                const year = date.getFullYear();
+                const month = String(date.getMonth() + 1).padStart(2, '0');
+                const day = String(date.getDate()).padStart(2, '0');
+                return `${year}-${month}-${day}`;
+            };
+            
+            document.getElementById('end_date').value = formatDate(today);
+            document.getElementById('start_date').value = formatDate(startDate);
+            
+            // Submit the form to apply the filter
+            document.querySelector('.search-form').submit();
+        }
+
+        function toggleDetails(element) {
+            // Find the shift-details div (next sibling of shift-summary)
+            const details = element.nextElementSibling;
+            const icon = element.querySelector('.expand-icon');
+            
+            if (details && details.classList.contains('shift-details')) {
+                const isActive = details.classList.contains('active');
+                
+                if (isActive) {
+                    details.classList.remove('active');
+                    icon.textContent = '▼';
+                } else {
+                    details.classList.add('active');
+                    icon.textContent = '▲';
+                }
+            }
+        }
+        
+        // Add click handler to all shift summaries
+        document.addEventListener('DOMContentLoaded', function() {
+            document.querySelectorAll('.shift-summary').forEach(summary => {
+                summary.addEventListener('click', function(e) {
+                    // Don't toggle if clicking on buttons or links
+                    if (e.target.tagName === 'BUTTON' || e.target.tagName === 'A' || e.target.closest('button') || e.target.closest('a')) {
+                        return;
+                    }
+                    toggleDetails(this);
+                });
+            });
+        });
+
+        let bulkMode = false;
+
+        function toggleBulkMode() {
+            bulkMode = !bulkMode;
+            const checkboxes = document.querySelectorAll('.shift-checkbox');
+            const bulkActions = document.getElementById('bulkActions');
+            const bulkToggle = document.getElementById('bulkToggle');
+
+            checkboxes.forEach(cb => {
+                cb.style.display = bulkMode ? 'block' : 'none';
+                cb.checked = false;
+            });
+
+            bulkActions.style.display = bulkMode ? 'block' : 'none';
+            bulkToggle.textContent = bulkMode ? '✕ Cancel Selection' : '☑️ Select Multiple';
+            updateBulkCount();
+        }
+
+        function cancelBulkMode() {
+            toggleBulkMode();
+        }
+
+        function updateBulkCount() {
+            const checked = document.querySelectorAll('.shift-checkbox:checked');
+            const count = checked.length;
+            document.getElementById('selectedCount').textContent = `${count} selected`;
+
+            // Update form with selected IDs
+            const form = document.getElementById('bulkForm');
+            // Remove old hidden inputs
+            form.querySelectorAll('input[name="shift_ids[]"]').forEach(input => input.remove());
+            
+            // Add new hidden inputs
+            checked.forEach(cb => {
+                const input = document.createElement('input');
+                input.type = 'hidden';
+                input.name = 'shift_ids[]';
+                input.value = cb.dataset.shiftId;
+                form.appendChild(input);
+            });
+        }
+
+        function confirmBulkDelete() {
+            const password = document.getElementById('adminPassword').value;
+            if (!password) {
+                alert('Please enter admin password');
+                return false;
+            }
+            return confirm('Delete selected shifts? This cannot be undone.');
+        }
+
+        function showDeleteModal(shiftId, shiftDate, employeeName) {
+            document.getElementById('deleteShiftId').value = shiftId;
+            document.getElementById('deleteMessage').textContent = `Delete shift from ${shiftDate} by ${employeeName}?`;
+            document.getElementById('deleteModal').style.display = 'flex';
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').style.display = 'none';
+            document.getElementById('deletePassword').value = '';
+        }
+
+        // Close modal when clicking outside
+        document.getElementById('deleteModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeleteModal();
+            }
+        });
+
+        // Summary Modal - using proper JSON serialization
+        const shiftData = {{ grouped_by_day | tojson | safe }};
+
+        function showSummaryModal(shiftId) {
+            let shiftItem = null;
+            for (const dayGroup of shiftData) {
+                for (const item of dayGroup.shifts) {
+                    if (item.shift.id === shiftId) {
+                        shiftItem = item;
+                        break;
+                    }
+                }
+                if (shiftItem) break;
+            }
+            if (!shiftItem) return;
+
+            const shift = shiftItem.shift;
+            const calc = shiftItem.calc;
+            const validation = shiftItem.validation;
+            const customers = shiftItem.customers || [];
+
+            // Header with employee and date
+            let html = `
+                <div style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(16, 185, 129, 0.1) 100%); border: 1px solid rgba(6, 182, 212, 0.3); border-radius: 12px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                    <div style="display: flex; justify-content: space-between; align-items: start; margin-bottom: 1rem;">
+                        <div>
+                            <h2 style="color: #e2e8f0; font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem;">📅 ${shift.shift_date}</h2>
+                            <p style="color: #94a3b8; font-size: 1rem; font-weight: 600;">👤 ${shift.employee_name}</p>
+                            <p style="color: #64748b; font-size: 0.875rem; margin-top: 0.25rem;">${shift.shift_time}</p>
+                        </div>
+                        ${validation && validation.phase1_passed ? 
+                            '<div style="background: rgba(16, 185, 129, 0.2); border: 2px solid #10b981; padding: 0.75rem 1.25rem; border-radius: 8px;"><div style="color: #10b981; font-weight: 700; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.5px;">✓ Sales Verified</div></div>' :
+                            validation && validation.phase1_passed === false ?
+                            '<div style="background: rgba(239, 68, 68, 0.2); border: 2px solid #ef4444; padding: 0.75rem 1.25rem; border-radius: 8px;"><div style="color: #ef4444; font-weight: 700; font-size: 0.875rem; text-transform: uppercase; letter-spacing: 0.5px;">⚠️ Sale Mismatch</div></div>' :
+                            ''
+                        }
+                    </div>
+                </div>
+            `;
+            
+            // Two-Phase Validation Panel (if available)
+            if (validation) {
+                html += `
+                    <div style="background: ${validation.phase1_passed ? 'rgba(16, 185, 129, 0.08)' : 'rgba(239, 68, 68, 0.08)'}; border: 2px solid ${validation.phase1_passed ? '#10b981' : '#ef4444'}; border-radius: 10px; padding: 1.25rem; margin-bottom: 1.5rem;">
+                        <h3 style="color: ${validation.phase1_passed ? '#10b981' : '#ef4444'}; font-size: 0.9375rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 1rem;">
+                            ${validation.phase1_passed ? '✓ Phase 1: Sale Completeness PASSED' : '⚠️ Phase 1: Sale Completeness FAILED'}
+                        </h3>
+                        <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 0.75rem;">
+                            <div style="background: rgba(15, 23, 42, 0.6); padding: 0.875rem; border-radius: 6px;">
+                                <div style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.375rem;">Implied Stock In</div>
+                                <div style="color: #e2e8f0; font-size: 1.125rem; font-weight: 700;">$${validation.implied_stock_out.toFixed(2)}</div>
+                            </div>
+                            <div style="background: rgba(15, 23, 42, 0.6); padding: 0.875rem; border-radius: 6px;">
+                                <div style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.375rem;">Reported Stock In</div>
+                                <div style="color: #e2e8f0; font-size: 1.125rem; font-weight: 700;">$${validation.reported_stock_out.toFixed(2)}</div>
+                            </div>
+                            <div style="background: rgba(15, 23, 42, 0.6); padding: 0.875rem; border-radius: 6px;">
+                                <div style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; margin-bottom: 0.375rem;">Delta Stock</div>
+                                <div style="color: ${Math.abs(validation.stock_delta) < 0.01 ? '#10b981' : '#ef4444'}; font-size: 1.125rem; font-weight: 700;">$${validation.stock_delta.toFixed(2)}</div>
+                            </div>
+                        </div>
+                        <div style="color: #cbd5e1; font-size: 0.8125rem; padding-top: 0.75rem; border-top: 1px solid rgba(148, 163, 184, 0.2);">
+                            ${validation.validation_message}
+                        </div>
+                    </div>
+                `;
+            }
+            
+            // Financial Summary Grid
+            html += '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem;">';
+            
+            // Stock P/L
+            html += `<div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(71, 85, 105, 0.5); border-radius: 10px; padding: 1.25rem;">
+                <div style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Stock P/L</div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: ${calc && calc.total_pl >= 0 ? '#10b981' : '#ef4444'};">$${calc ? calc.total_pl.toFixed(2) : '0.00'}</div>
+                <div style="color: #64748b; font-size: 0.6875rem; margin-top: 0.375rem;">(Start + Received) - End</div>
+            </div>`;
+            
+            // Expected Cash P/L
+            if (validation && validation.expected_cash_pl !== null) {
+                html += `<div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(71, 85, 105, 0.5); border-radius: 10px; padding: 1.25rem;">
+                    <div style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Expected Cash P/L</div>
+                    <div style="font-size: 1.75rem; font-weight: 800; color: ${validation.expected_cash_pl >= 0 ? '#10b981' : '#ef4444'};">$${validation.expected_cash_pl.toFixed(2)}</div>
+                    <div style="color: #64748b; font-size: 0.6875rem; margin-top: 0.375rem;">Sales - Refunds</div>
+                </div>`;
+            } else {
+                html += `<div style="background: rgba(239, 68, 68, 0.1); border: 1px solid rgba(239, 68, 68, 0.3); border-radius: 10px; padding: 1.25rem;">
+                    <div style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Expected Cash P/L</div>
+                    <div style="font-size: 1.75rem; font-weight: 800; color: #ef4444;">INVALID</div>
+                    <div style="color: #ef4444; font-size: 0.6875rem; margin-top: 0.375rem;">Fix sales first</div>
+                </div>`;
+            }
+            
+            // Deliveries Received
+            html += `<div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(71, 85, 105, 0.5); border-radius: 10px; padding: 1.25rem;">
+                <div style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Deliveries Received</div>
+                <div style="font-size: 1.75rem; font-weight: 800; color: #f59e0b;">$${calc ? calc.total_vendor.toFixed(2) : '0.00'}</div>
+                <div style="color: #64748b; font-size: 0.6875rem; margin-top: 0.375rem;">Stock added</div>
+            </div>`;
+            
+            html += '</div>';
+            
+            // Transaction Details Grid
+            html += '<div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 1.5rem;">';
+            
+            html += `<div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(71, 85, 105, 0.5); border-radius: 10px; padding: 1.25rem;">
+                <div style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Total Sales</div>
+                <div style="font-size: 1.5rem; font-weight: 800; color: #10b981;">$${shiftItem.total_sales.toFixed(2)}</div>
+                <div style="color: #64748b; font-size: 0.6875rem; margin-top: 0.375rem;">${customers.length} customers</div>
+            </div>`;
+            
+            html += `<div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(71, 85, 105, 0.5); border-radius: 10px; padding: 1.25rem;">
+                <div style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Total Promotions</div>
+                <div style="font-size: 1.5rem; font-weight: 800; color: #f59e0b;">$${shiftItem.total_promos.toFixed(2)}</div>
+                <div style="color: #64748b; font-size: 0.6875rem; margin-top: 0.375rem;">Stock given</div>
+            </div>`;
+            
+            html += `<div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(71, 85, 105, 0.5); border-radius: 10px; padding: 1.25rem;">
+                <div style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 0.5rem;">Total Refunds</div>
+                <div style="font-size: 1.5rem; font-weight: 800; color: #ef4444;">$${shiftItem.total_refund.toFixed(2)}</div>
+                <div style="color: #64748b; font-size: 0.6875rem; margin-top: 0.375rem;">Cash paid out</div>
+            </div>`;
+            
+            html += '</div>';
+
+            // Customer Details Table
+            if (customers.length > 0) {
+                html += `
+                    <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(71, 85, 105, 0.5); border-radius: 10px; padding: 1.5rem; margin-bottom: 1.5rem;">
+                        <h3 style="color: #e2e8f0; font-size: 1.125rem; font-weight: 700; margin-bottom: 1rem;">👥 Customer Sales (${customers.length})</h3>
+                        <div style="max-height: 300px; overflow-y: auto;">
+                            <table style="width: 100%; border-collapse: collapse;">
+                                <thead>
+                                    <tr style="border-bottom: 2px solid rgba(71, 85, 105, 0.5);">
+                                        <th style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; text-align: left; padding: 0.75rem 0.5rem; font-weight: 700;">Customer</th>
+                                        <th style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; text-align: left; padding: 0.75rem 0.5rem; font-weight: 700;">Method</th>
+                                        <th style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; text-align: right; padding: 0.75rem 0.5rem; font-weight: 700;">Sale</th>
+                                        <th style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; text-align: right; padding: 0.75rem 0.5rem; font-weight: 700;">Promo</th>
+                                        <th style="color: #64748b; font-size: 0.75rem; text-transform: uppercase; text-align: right; padding: 0.75rem 0.5rem; font-weight: 700;">Total Stock</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                `;
+                
+                customers.forEach(c => {
+                    const totalStock = c.amount + c.promo_amount;
+                    html += `
+                        <tr style="border-bottom: 1px solid rgba(71, 85, 105, 0.3);">
+                            <td style="color: #e2e8f0; font-weight: 600; padding: 0.75rem 0.5rem;">${c.customer_name}</td>
+                            <td style="color: #94a3b8; padding: 0.75rem 0.5rem; font-size: 0.875rem;">${c.payment_method}</td>
+                            <td style="color: #10b981; font-weight: 700; text-align: right; padding: 0.75rem 0.5rem;">$${c.amount.toFixed(2)}</td>
+                            <td style="color: #f59e0b; font-weight: 700; text-align: right; padding: 0.75rem 0.5rem;">$${c.promo_amount.toFixed(2)}</td>
+                            <td style="color: #06b6d4; font-weight: 700; text-align: right; padding: 0.75rem 0.5rem;">$${totalStock.toFixed(2)}</td>
+                        </tr>
+                    `;
+                });
+                
+                html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            }
+
+            // Notes Section
+            if (shift.notes) {
+                html += `
+                    <div style="background: rgba(15, 23, 42, 0.8); border: 1px solid rgba(71, 85, 105, 0.5); border-radius: 10px; padding: 1.5rem;">
+                        <h3 style="color: #e2e8f0; font-size: 1.125rem; font-weight: 700; margin-bottom: 0.75rem;">📝 Notes</h3>
+                        <p style="color: #cbd5e1; font-size: 0.9375rem; line-height: 1.6;">${shift.notes}</p>
+                    </div>
+                `;
+            }
+
+            document.getElementById('summaryContent').innerHTML = html;
+            document.getElementById('summaryModal').style.display = 'flex';
+        }
+
+        function closeSummaryModal() {
+            document.getElementById('summaryModal').style.display = 'none';
+        }
+
+        document.getElementById('summaryModal').addEventListener('click', function(e) {
+            if (e.target === this) closeSummaryModal();
+        });
+
+        // Toggle asset table
+        function toggleAssetTable(btn) {
+            const container = btn.nextElementSibling;
+            if (container.style.display === 'none') {
+                container.style.display = 'block';
+                btn.textContent = '📊 Hide Category Details';
+            } else {
+                container.style.display = 'none';
+                btn.textContent = '📊 Show Category Details';
+            }
+        }
+
+        // P/L Chart
+        let plChart = null;
+        
+        function loadChartData(days) {
+            const data = shiftData.slice(0, days).reverse();
+            const labels = [];
+            const plValues = [];
+            
+            data.forEach(dayGroup => {
+                labels.push(dayGroup.date);
+                plValues.push(dayGroup.daily_pl);
+            });
+            
+            if (plChart) plChart.destroy();
+            
+            const ctx = document.getElementById('plChart').getContext('2d');
+            plChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Daily P/L',
+                        data: plValues,
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                        tension: 0.4,
+                        fill: true
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    return '$' + context.parsed.y.toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(71, 85, 105, 0.3)' }
+                        },
+                        x: {
+                            ticks: { color: '#94a3b8' },
+                            grid: { color: 'rgba(71, 85, 105, 0.3)' }
+                        }
+                    }
+                }
+            });
+        }
+        
+        // Load 7 days by default
+        if (shiftData.length > 0) loadChartData(7);
+    </script>
+</body>
+</html>

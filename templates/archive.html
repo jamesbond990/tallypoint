@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Archive - {{ business_name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1a1f2e 0%, #2d3748 50%, #1a1f2e 100%);
+            min-height: 100vh;
+            padding: 1rem;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(16, 185, 129, 0.03) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(6, 182, 212, 0.03) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 1.25rem 1.75rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 1rem;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .btn-print {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border: none;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3);
+            font-size: 0.875rem;
+        }
+
+        .btn-print:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.4);
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+
+            body::before {
+                display: none;
+            }
+
+            .header-buttons, .btn-back {
+                display: none !important;
+            }
+
+            .shift-card {
+                page-break-inside: avoid;
+                box-shadow: none;
+                border: 1px solid #ccc;
+            }
+
+            .shift-summary {
+                cursor: default;
+            }
+
+            .expand-icon {
+                display: none;
+            }
+
+            .shift-details {
+                display: block !important;
+            }
+        }
+
+        .header h1 {
+            color: #e2e8f0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .btn-back {
+            background: rgba(51, 65, 85, 0.6);
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(71, 85, 105, 0.4);
+            color: #cbd5e1;
+            padding: 0.625rem 1.25rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-block;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            font-size: 0.875rem;
+        }
+
+        .btn-back:hover {
+            transform: translateY(-1px);
+            border-color: rgba(16, 185, 129, 0.4);
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+            color: #e2e8f0;
+        }
+
+        .stats-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 1.25rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            margin-bottom: 1.5rem;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            color: #e2e8f0;
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-top: 0.5rem;
+        }
+
+        .shift-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            border-radius: 10px;
+            margin-bottom: 0.75rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            overflow: hidden;
+            transition: all 0.3s;
+            position: relative;
+        }
+        
+        .shift-card:hover {
+            box-shadow: 0 4px 16px rgba(16, 185, 129, 0.15);
+            transform: translateY(-2px);
+            border-color: rgba(16, 185, 129, 0.3);
+        }
+
+        .shift-summary {
+            padding: 1rem 1.25rem;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .shift-summary:hover {
+            background: rgba(51, 65, 85, 0.5);
+        }
+
+        .shift-info {
+            display: flex;
+            gap: 1.5rem;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        .shift-date {
+            font-weight: 600;
+            color: #e2e8f0;
+            font-size: 0.9375rem;
+        }
+
+        .shift-employee {
+            color: #94a3b8;
+            font-weight: 500;
+            font-size: 0.875rem;
+        }
+
+        .archived-badge {
+            background: linear-gradient(135deg, #64748b 0%, #475569 100%);
+            color: white;
+            padding: 0.25rem 0.625rem;
+            border-radius: 6px;
+            font-size: 0.6875rem;
+            font-weight: 600;
+        }
+
+        .expand-icon {
+            font-size: 1.25rem;
+            color: #64748b;
+        }
+
+        .shift-details {
+            padding: 1.25rem;
+            background: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(71, 85, 105, 0.3);
+            display: none;
+        }
+
+        .shift-details.active {
+            display: block;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 1.25rem;
+        }
+
+        .results-table th {
+            background: rgba(51, 65, 85, 0.5);
+            padding: 0.625rem;
+            text-align: left;
+            font-weight: 700;
+            color: #cbd5e1;
+            border-bottom: 2px solid rgba(71, 85, 105, 0.5);
+            font-size: 0.8125rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .results-table td {
+            padding: 0.625rem;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.2);
+            font-size: 0.8125rem;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .number-cell {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .empty-state {
+            background: rgba(30, 41, 59, 0.8);
+            border-radius: 12px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+        }
+
+        .empty-state h2 {
+            color: #cbd5e1;
+            margin-bottom: 1rem;
+        }
+
+        @media (max-width: 768px) {
+            .shift-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📦 {{ business_name }} - Archive</h1>
+            <div class="header-buttons">
+                <button onclick="window.print()" class="btn-print">🖨️ Print</button>
+                <a href="/" class="btn-back">← Back to Dashboard</a>
+            </div>
+        </div>
+
+        {% if grouped_by_month %}
+        <div class="stats-card">
+            <div class="stats-grid">
+                <div class="stat-item">
+                    <div class="stat-label">Total Months Archived</div>
+                    <div class="stat-value">{{ grouped_by_month|length }}</div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Total Weeks</div>
+                    <div class="stat-value">
+                        {{ grouped_by_month | sum(attribute='week_count') }}
+                    </div>
+                </div>
+                <div class="stat-item">
+                    <div class="stat-label">Total Shifts</div>
+                    <div class="stat-value">
+                        {{ grouped_by_month | sum(attribute='total_shifts') }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        {% for month_group in grouped_by_month %}
+        <!-- Month Divider -->
+        <div style="background: linear-gradient(135deg, rgba(6, 182, 212, 0.15) 0%, rgba(16, 185, 129, 0.1) 100%); padding: 1.25rem 1.75rem; border-radius: 12px; margin-bottom: 1.5rem; border: 1px solid rgba(6, 182, 212, 0.3); box-shadow: 0 4px 12px rgba(6, 182, 212, 0.1);">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                <div>
+                    <h2 style="color: #e2e8f0; font-size: 1.5rem; font-weight: 800; margin-bottom: 0.5rem;">📅 {{ month_group.month_display }}</h2>
+                    <p style="color: #94a3b8; font-size: 0.875rem; font-weight: 500;">{{ month_group.week_count }} weeks • {{ month_group.total_shifts }} shifts</p>
+                </div>
+                <div style="text-align: right;">
+                    <div style="color: #94a3b8; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.5rem;">Monthly Total P/L</div>
+                    <div style="font-size: 2rem; font-weight: 900; {% if month_group.total_pl >= 0 %}color: #10b981;{% else %}color: #ef4444;{% endif %}">
+                        ${{ "%.2f"|format(month_group.total_pl) }}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Weeks in this month -->
+        {% set month_week_offset = namespace(value=0) %}
+        {% for prev_month in grouped_by_month[:loop.index0] %}
+            {% set month_week_offset.value = month_week_offset.value + prev_month.week_count %}
+        {% endfor %}
+        
+        {% for week_group in month_group.weeks %}
+        {% set week_index = month_week_offset.value + loop.index0 %}
+        <!-- Week Summary Card -->
+        <div class="shift-card" style="margin-bottom: 1.5rem;">
+            <div class="shift-summary" onclick="toggleDetails(this)" style="background: linear-gradient(135deg, rgba(51, 65, 85, 0.6) 0%, rgba(30, 41, 59, 0.4) 100%); cursor: pointer;">
+                <div style="flex: 1;">
+                    <h3 style="color: #e2e8f0; font-size: 1.25rem; font-weight: 800; margin-bottom: 0.5rem;">
+                        📅 {{ week_group.week_display }}
+                    </h3>
+                    <p style="color: #94a3b8; font-size: 0.8125rem; font-weight: 500;">
+                        {{ week_group.shift_count }} shifts • Employees: {{ week_group.employees | join(', ') }}
+                    </p>
+                </div>
+                {% if week_group.week_calc %}
+                <div style="text-align: right;">
+                    <div style="color: #94a3b8; font-size: 0.8125rem; font-weight: 600; margin-bottom: 0.25rem;">Weekly P/L</div>
+                    <div style="font-size: 1.75rem; font-weight: 900; {% if week_group.week_calc.net_pl >= 0 %}color: #10b981;{% else %}color: #ef4444;{% endif %}">
+                        ${{ "%.2f"|format(week_group.week_calc.net_pl) }}
+                    </div>
+                </div>
+                {% endif %}
+                <span class="expand-icon">▼</span>
+            </div>
+
+            <!-- Weekly P/L Details -->
+            {% if week_group.week_calc %}
+            <div class="shift-details">
+                <h4 style="color: #e2e8f0; font-size: 1.0625rem; font-weight: 700; margin-bottom: 1rem;">📊 Weekly P/L Breakdown</h4>
+                
+                <table class="results-table">
+                    <thead>
+                        <tr>
+                            <th>Category</th>
+                            <th style="text-align: right;">Week Start</th>
+                            <th style="text-align: right;">Week End</th>
+                            <th style="text-align: right;">Received +</th>
+                            <th style="text-align: right;">P/L</th>
+                            <th style="text-align: right;">%</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for asset in week_group.week_calc.assets %}
+                        <tr>
+                            <td style="font-weight: 700; color: #e2e8f0;">{{ asset.name }}</td>
+                            <td class="number-cell">{{ "%.2f"|format(asset.previous) }}</td>
+                            <td class="number-cell">{{ "%.2f"|format(asset.current) }}</td>
+                            <td class="number-cell" style="color: #fbbf24;">{{ "%.2f"|format(asset.vendor) }}</td>
+                            <td class="number-cell {% if asset.is_profit %}pl-positive{% else %}pl-negative{% endif %}" style="{% if asset.is_profit %}color: #10b981;{% else %}color: #ef4444;{% endif %}">
+                                {{ "%.2f"|format(asset.pl) }}
+                            </td>
+                            <td class="number-cell" style="font-size: 0.75rem; color: #94a3b8;">
+                                {{ "%.1f"|format(asset.percentage) }}%
+                            </td>
+                        </tr>
+                        {% endfor %}
+                        
+                        <tr style="background: rgba(51, 65, 85, 0.6); font-weight: 800;">
+                            <td style="font-weight: 900; color: #e2e8f0; border-top: 2px solid #10b981; padding-top: 0.875rem;">TOTALS</td>
+                            <td class="number-cell" style="border-top: 2px solid #10b981; padding-top: 0.875rem;">{{ "%.2f"|format(week_group.week_calc.total_previous) }}</td>
+                            <td class="number-cell" style="border-top: 2px solid #10b981; padding-top: 0.875rem;">{{ "%.2f"|format(week_group.week_calc.total_current) }}</td>
+                            <td class="number-cell" style="color: #fbbf24; border-top: 2px solid #10b981; padding-top: 0.875rem;">{{ "%.2f"|format(week_group.week_calc.total_vendor) }}</td>
+                            <td class="number-cell" style="{% if week_group.week_calc.total_pl >= 0 %}color: #10b981;{% else %}color: #ef4444;{% endif %} border-top: 2px solid #10b981; padding-top: 0.875rem;">
+                                {{ "%.2f"|format(week_group.week_calc.total_pl) }}
+                            </td>
+                            <td class="number-cell" style="border-top: 2px solid #10b981; padding-top: 0.875rem;"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.875rem; margin: 1.25rem 0;">
+                    <div style="text-align: center; padding: 0.875rem; background: rgba(30, 41, 59, 0.6); border-radius: 8px; border: 1px solid rgba(71, 85, 105, 0.3);">
+                        <div style="color: #94a3b8; font-size: 0.8125rem; font-weight: 600;">Calculated P/L</div>
+                        <div style="font-size: 1.25rem; font-weight: 800; margin-top: 0.5rem; {% if week_group.week_calc.total_pl >= 0 %}color: #10b981;{% else %}color: #ef4444;{% endif %}">
+                            ${{ "%.2f"|format(week_group.week_calc.total_pl) }}
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; padding: 0.875rem; background: rgba(30, 41, 59, 0.6); border-radius: 8px; border: 1px solid rgba(71, 85, 105, 0.3);">
+                        <div style="color: #94a3b8; font-size: 0.8125rem; font-weight: 600;">Errors</div>
+                        <div style="font-size: 1.25rem; font-weight: 800; margin-top: 0.5rem; color: #fbbf24;">
+                            -${{ "%.2f"|format(week_group.week_calc.transaction_error) }}
+                        </div>
+                    </div>
+                    
+                    <div style="text-align: center; padding: 0.875rem; background: rgba(30, 41, 59, 0.6); border-radius: 8px; border: 1px solid rgba(71, 85, 105, 0.3);">
+                        <div style="color: #94a3b8; font-size: 0.8125rem; font-weight: 600;">NET P/L</div>
+                        <div style="font-size: 1.25rem; font-weight: 800; margin-top: 0.5rem; {% if week_group.week_calc.net_pl >= 0 %}color: #10b981;{% else %}color: #ef4444;{% endif %}">
+                            ${{ "%.2f"|format(week_group.week_calc.net_pl) }}
+                        </div>
+                    </div>
+                </div>
+
+                <div style="background: rgba(6, 182, 212, 0.1); padding: 0.875rem; border-radius: 8px; border-left: 4px solid #06b6d4; margin-top: 0.875rem;">
+                    <p style="color: #cbd5e1; font-size: 0.8125rem; font-weight: 500;">
+                        <strong style="color: #06b6d4;">📌 Week Period:</strong> 
+                        {{ week_group.first_shift.shift_date }} ({{ week_group.first_shift.employee_name }}) 
+                        → 
+                        {{ week_group.last_shift.shift_date }} ({{ week_group.last_shift.employee_name }})
+                    </p>
+                </div>
+
+                <hr style="margin: 1.5rem 0; border: none; border-top: 2px solid rgba(71, 85, 105, 0.3);">
+
+                <h4 style="color: #e2e8f0; font-size: 1.0625rem; font-weight: 700; margin-bottom: 0.875rem;">📋 Individual Shifts This Week</h4>
+                
+                <!-- Individual shifts for this week -->
+                {% for shift in week_group.shifts %}
+                <div style="background: rgba(51, 65, 85, 0.4); padding: 0.875rem; border-radius: 8px; margin-bottom: 0.625rem; border: 1px solid rgba(71, 85, 105, 0.3);">
+                    <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.875rem;">
+                        <div>
+                            <strong style="color: #e2e8f0;">📅 {{ shift.shift_date }}</strong>
+                            <span style="color: #94a3b8; margin-left: 1rem;">👤 {{ shift.employee_name }}</span>
+                        </div>
+                        <div style="display: flex; gap: 0.5rem; align-items: center;">
+                            <span style="background: linear-gradient(135deg, #64748b 0%, #475569 100%); color: white; padding: 0.25rem 0.625rem; border-radius: 6px; font-size: 0.6875rem; font-weight: 600;">ARCHIVED</span>
+                            <button onclick="showRestoreArchiveModal({{ shift.id }}, '{{ shift.shift_date }}', '{{ shift.employee_name }}')" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; padding: 0.4rem 0.875rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                                ↩️ Restore
+                            </button>
+                            <button onclick="showDeleteArchiveModal({{ shift.id }}, '{{ shift.shift_date }}', '{{ shift.employee_name }}')" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; border: none; padding: 0.4rem 0.875rem; border-radius: 6px; font-size: 0.75rem; font-weight: 600; cursor: pointer; transition: all 0.3s;">
+                                🗑️ Delete
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+
+                <!-- Delete Entire Week Button -->
+                <div style="margin-top: 1.25rem; padding-top: 1.25rem; border-top: 2px solid rgba(239, 68, 68, 0.2); display: flex; gap: 0.875rem; flex-wrap: wrap;">
+                    <a href="/archive/week-report/{{ week_index }}" target="_blank" style="flex: 1; background: linear-gradient(135deg, #10b981 0%, #059669 100%); color: white; border: none; padding: 0.625rem 1.25rem; border-radius: 8px; font-weight: 600; text-decoration: none; text-align: center; box-shadow: 0 2px 8px rgba(16, 185, 129, 0.3); transition: all 0.3s; font-size: 0.875rem;">
+                        📊 Export Weekly Report
+                    </a>
+                    <button onclick="showRestoreWeekModal('{{ week_group.week_display }}', {{ week_group.shifts | map(attribute='id') | list | tojson }})" style="flex: 1; background: linear-gradient(135deg, #06b6d4 0%, #0891b2 100%); color: white; border: none; padding: 0.625rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(6, 182, 212, 0.3); transition: all 0.3s; font-size: 0.875rem;">
+                        ↩️ Restore Week ({{ week_group.shift_count }} shifts)
+                    </button>
+                    <button onclick="showDeleteWeekModal('{{ week_group.week_display }}', {{ week_group.shifts | map(attribute='id') | list | tojson }})" style="flex: 1; background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%); color: white; border: none; padding: 0.625rem 1.25rem; border-radius: 8px; font-weight: 600; cursor: pointer; box-shadow: 0 2px 8px rgba(239, 68, 68, 0.3); transition: all 0.3s; font-size: 0.875rem;">
+                        🗑️ Delete Week ({{ week_group.shift_count }} shifts)
+                    </button>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+        <!-- End of week group -->
+        {% endfor %}
+        <!-- End of month group -->
+        {% endfor %}
+
+        {% else %}
+        <div class="empty-state">
+            <h2>No archived data</h2>
+            <p>Archive old shifts from the dashboard to see them here.</p>
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Delete Archive Shift Modal -->
+    <div id="deleteArchiveModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="modal-content" style="background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.6); padding: 2.5rem; border-radius: 16px; max-width: 500px; width: 90%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid rgba(96, 125, 139, 0.2);">
+                <h2 style="color: #ef4444; font-size: 1.75rem; font-weight: 800;">⚠️ Delete Archived Shift</h2>
+                <button onclick="closeDeleteArchiveModal()" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); padding: 0.5rem 1rem; border-radius: 8px; font-weight: 700; cursor: pointer;">✕</button>
+            </div>
+            <div>
+                <p style="color: #546e7a; margin-bottom: 1.5rem; font-weight: 600;" id="deleteArchiveMessage">
+                    Are you sure you want to delete this archived shift?
+                </p>
+                
+                <form method="POST" action="/delete-archive-shift" id="deleteArchiveForm">
+                    <input type="hidden" name="shift_id" id="deleteArchiveShiftId">
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; color: #546e7a; font-weight: 600; margin-bottom: 0.5rem;">Admin Password:</label>
+                        <input 
+                            type="password" 
+                            name="admin_password" 
+                            id="deleteArchivePassword" 
+                            placeholder="Enter admin password" 
+                            required
+                            style="width: 100%; padding: 0.75rem; border: 2px solid rgba(239, 68, 68, 0.3); border-radius: 8px; font-size: 1rem;"
+                        >
+                    </div>
+                    
+                    <div style="background: rgba(239, 68, 68, 0.1); padding: 1rem; border-radius: 8px; border-left: 4px solid #ef4444; margin-bottom: 1.5rem;">
+                        <strong style="color: #ef4444;">⚠️ Warning:</strong>
+                        <p style="color: #546e7a; margin-top: 0.5rem; font-size: 0.875rem;">This will permanently delete the archived shift and all associated customer records.</p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" style="flex: 1; background: #ef4444; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                            🗑️ Delete
+                        </button>
+                        <button type="button" onclick="closeDeleteArchiveModal()" style="flex: 1; background: rgba(96, 125, 139, 0.1); color: #546e7a; border: 1px solid rgba(96, 125, 139, 0.2); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Restore Archive Shift Modal -->
+    <div id="restoreArchiveModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="modal-content" style="background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.6); padding: 2.5rem; border-radius: 16px; max-width: 500px; width: 90%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid rgba(96, 125, 139, 0.2);">
+                <h2 style="color: #10b981; font-size: 1.75rem; font-weight: 800;">↩️ Restore Archived Shift</h2>
+                <button onclick="closeRestoreArchiveModal()" style="background: rgba(16, 185, 129, 0.1); color: #10b981; border: 1px solid rgba(16, 185, 129, 0.2); padding: 0.5rem 1rem; border-radius: 8px; font-weight: 700; cursor: pointer;">✕</button>
+            </div>
+            <div>
+                <p style="color: #546e7a; margin-bottom: 1.5rem; font-weight: 600;" id="restoreArchiveMessage">
+                    Restore this shift back to active shifts?
+                </p>
+                
+                <form method="POST" action="/unarchive-shift" id="restoreArchiveForm">
+                    <input type="hidden" name="shift_id" id="restoreArchiveShiftId">
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; color: #546e7a; font-weight: 600; margin-bottom: 0.5rem;">Admin Password:</label>
+                        <input 
+                            type="password" 
+                            name="admin_password" 
+                            id="restoreArchivePassword" 
+                            placeholder="Enter admin password" 
+                            required
+                            style="width: 100%; padding: 0.75rem; border: 2px solid rgba(16, 185, 129, 0.3); border-radius: 8px; font-size: 1rem;"
+                        >
+                    </div>
+                    
+                    <div style="background: rgba(16, 185, 129, 0.1); padding: 1rem; border-radius: 8px; border-left: 4px solid #10b981; margin-bottom: 1.5rem;">
+                        <strong style="color: #10b981;">ℹ️ Info:</strong>
+                        <p style="color: #546e7a; margin-top: 0.5rem; font-size: 0.875rem;">This will move the shift back to the active shifts table and restore all customer records.</p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" style="flex: 1; background: #10b981; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                            ↩️ Restore
+                        </button>
+                        <button type="button" onclick="closeRestoreArchiveModal()" style="flex: 1; background: rgba(96, 125, 139, 0.1); color: #546e7a; border: 1px solid rgba(96, 125, 139, 0.2); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Week Modal -->
+    <div id="deleteWeekModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="modal-content" style="background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.6); padding: 2.5rem; border-radius: 16px; max-width: 500px; width: 90%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid rgba(96, 125, 139, 0.2);">
+                <h2 style="color: #ef4444; font-size: 1.75rem; font-weight: 800;">⚠️ Delete Entire Week</h2>
+                <button onclick="closeDeleteWeekModal()" style="background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); padding: 0.5rem 1rem; border-radius: 8px; font-weight: 700; cursor: pointer;">✕</button>
+            </div>
+            <div>
+                <p style="color: #546e7a; margin-bottom: 1.5rem; font-weight: 600;" id="deleteWeekMessage">
+                    Are you sure you want to delete all shifts from this week?
+                </p>
+                
+                <form method="POST" action="/delete-archive-week" id="deleteWeekForm">
+                    <input type="hidden" name="shift_ids" id="deleteWeekShiftIds">
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; color: #546e7a; font-weight: 600; margin-bottom: 0.5rem;">Admin Password:</label>
+                        <input 
+                            type="password" 
+                            name="admin_password" 
+                            id="deleteWeekPassword" 
+                            placeholder="Enter admin password" 
+                            required
+                            style="width: 100%; padding: 0.75rem; border: 2px solid rgba(239, 68, 68, 0.3); border-radius: 8px; font-size: 1rem;"
+                        >
+                    </div>
+                    
+                    <div style="background: rgba(239, 68, 68, 0.1); padding: 1rem; border-radius: 8px; border-left: 4px solid #ef4444; margin-bottom: 1.5rem;">
+                        <strong style="color: #ef4444;">⚠️ Warning:</strong>
+                        <p style="color: #546e7a; margin-top: 0.5rem; font-size: 0.875rem;">This will permanently delete ALL shifts from this week and all associated customer records.</p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" style="flex: 1; background: #ef4444; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                            🗑️ Delete Week
+                        </button>
+                        <button type="button" onclick="closeDeleteWeekModal()" style="flex: 1; background: rgba(96, 125, 139, 0.1); color: #546e7a; border: 1px solid rgba(96, 125, 139, 0.2); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Restore Week Modal -->
+    <div id="restoreWeekModal" class="modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(8px); z-index: 1000; align-items: center; justify-content: center;">
+        <div class="modal-content" style="background: rgba(255, 255, 255, 0.98); backdrop-filter: blur(20px); border: 1px solid rgba(255, 255, 255, 0.6); padding: 2.5rem; border-radius: 16px; max-width: 500px; width: 90%; box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);">
+            <div class="modal-header" style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; padding-bottom: 1rem; border-bottom: 2px solid rgba(96, 125, 139, 0.2);">
+                <h2 style="color: #06b6d4; font-size: 1.75rem; font-weight: 800;">↩️ Restore Entire Week</h2>
+                <button onclick="closeRestoreWeekModal()" style="background: rgba(6, 182, 212, 0.1); color: #06b6d4; border: 1px solid rgba(6, 182, 212, 0.2); padding: 0.5rem 1rem; border-radius: 8px; font-weight: 700; cursor: pointer;">✕</button>
+            </div>
+            <div>
+                <p style="color: #546e7a; margin-bottom: 1.5rem; font-weight: 600;" id="restoreWeekMessage">
+                    Restore all shifts from this week back to active shifts?
+                </p>
+                
+                <form method="POST" action="/unarchive-week" id="restoreWeekForm">
+                    <input type="hidden" name="shift_ids" id="restoreWeekShiftIds">
+                    
+                    <div style="margin-bottom: 1.5rem;">
+                        <label style="display: block; color: #546e7a; font-weight: 600; margin-bottom: 0.5rem;">Admin Password:</label>
+                        <input 
+                            type="password" 
+                            name="admin_password" 
+                            id="restoreWeekPassword" 
+                            placeholder="Enter admin password" 
+                            required
+                            style="width: 100%; padding: 0.75rem; border: 2px solid rgba(6, 182, 212, 0.3); border-radius: 8px; font-size: 1rem;"
+                        >
+                    </div>
+                    
+                    <div style="background: rgba(6, 182, 212, 0.1); padding: 1rem; border-radius: 8px; border-left: 4px solid #06b6d4; margin-bottom: 1.5rem;">
+                        <strong style="color: #06b6d4;">ℹ️ Info:</strong>
+                        <p style="color: #546e7a; margin-top: 0.5rem; font-size: 0.875rem;">This will move ALL shifts from this week back to the active shifts table and restore all customer records.</p>
+                    </div>
+                    
+                    <div style="display: flex; gap: 1rem;">
+                        <button type="submit" style="flex: 1; background: #06b6d4; color: white; border: none; padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                            ↩️ Restore Week
+                        </button>
+                        <button type="button" onclick="closeRestoreWeekModal()" style="flex: 1; background: rgba(96, 125, 139, 0.1); color: #546e7a; border: 1px solid rgba(96, 125, 139, 0.2); padding: 0.75rem 1.5rem; border-radius: 8px; font-weight: 700; cursor: pointer;">
+                            Cancel
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function toggleDetails(element) {
+            const details = element.nextElementSibling;
+            const icon = element.querySelector('.expand-icon');
+
+            if (details && details.classList.contains('shift-details')) {
+                if (details.classList.contains('active')) {
+                    details.classList.remove('active');
+                    icon.textContent = '▼';
+                } else {
+                    details.classList.add('active');
+                    icon.textContent = '▲';
+                }
+            }
+        }
+
+        function showDeleteArchiveModal(shiftId, shiftDate, employeeName) {
+            document.getElementById('deleteArchiveShiftId').value = shiftId;
+            document.getElementById('deleteArchiveMessage').textContent = `Delete archived shift from ${shiftDate} by ${employeeName}?`;
+            document.getElementById('deleteArchiveModal').style.display = 'flex';
+        }
+
+        function closeDeleteArchiveModal() {
+            document.getElementById('deleteArchiveModal').style.display = 'none';
+            document.getElementById('deleteArchivePassword').value = '';
+        }
+
+        function showRestoreArchiveModal(shiftId, shiftDate, employeeName) {
+            document.getElementById('restoreArchiveShiftId').value = shiftId;
+            document.getElementById('restoreArchiveMessage').textContent = `Restore shift from ${shiftDate} by ${employeeName} back to active shifts?`;
+            document.getElementById('restoreArchiveModal').style.display = 'flex';
+        }
+
+        function closeRestoreArchiveModal() {
+            document.getElementById('restoreArchiveModal').style.display = 'none';
+            document.getElementById('restoreArchivePassword').value = '';
+        }
+
+        function showDeleteWeekModal(weekDisplay, shiftIds) {
+            document.getElementById('deleteWeekShiftIds').value = JSON.stringify(shiftIds);
+            document.getElementById('deleteWeekMessage').textContent = `Delete all ${shiftIds.length} shifts from ${weekDisplay}?`;
+            document.getElementById('deleteWeekModal').style.display = 'flex';
+        }
+
+        function closeDeleteWeekModal() {
+            document.getElementById('deleteWeekModal').style.display = 'none';
+            document.getElementById('deleteWeekPassword').value = '';
+        }
+
+        function showRestoreWeekModal(weekDisplay, shiftIds) {
+            document.getElementById('restoreWeekShiftIds').value = JSON.stringify(shiftIds);
+            document.getElementById('restoreWeekMessage').textContent = `Restore all ${shiftIds.length} shifts from ${weekDisplay} back to active shifts?`;
+            document.getElementById('restoreWeekModal').style.display = 'flex';
+        }
+
+        function closeRestoreWeekModal() {
+            document.getElementById('restoreWeekModal').style.display = 'none';
+            document.getElementById('restoreWeekPassword').value = '';
+        }
+
+        // Close modals when clicking outside
+        document.getElementById('deleteArchiveModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeleteArchiveModal();
+            }
+        });
+
+        document.getElementById('restoreArchiveModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeRestoreArchiveModal();
+            }
+        });
+
+        document.getElementById('deleteWeekModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeDeleteWeekModal();
+            }
+        });
+
+        document.getElementById('restoreWeekModal').addEventListener('click', function(e) {
+            if (e.target === this) {
+                closeRestoreWeekModal();
+            }
+        });
+    </script>
+</body>
+</html>

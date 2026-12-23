@@ -1,0 +1,570 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Weekly Report - {{ week_data.week_display }} - {{ business_name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: white;
+            padding: 2rem;
+            color: #1a202c;
+        }
+
+        .report-container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background: white;
+            border: 2px solid #e2e8f0;
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .report-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+        }
+
+        .report-header h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-bottom: 0.5rem;
+        }
+
+        .report-header h2 {
+            font-size: 1.25rem;
+            font-weight: 600;
+            opacity: 0.9;
+        }
+
+        .report-body {
+            padding: 2rem;
+        }
+
+        .summary-section {
+            background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%);
+            border: 2px solid #cbd5e0;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .summary-item {
+            text-align: center;
+            padding: 1rem;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .summary-label {
+            color: #718096;
+            font-size: 0.875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .summary-value {
+            font-size: 2rem;
+            font-weight: 900;
+            margin-top: 0.5rem;
+        }
+
+        .pl-positive {
+            color: #48bb78;
+        }
+
+        .pl-negative {
+            color: #f56565;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #2d3748;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 3px solid #667eea;
+        }
+
+        .results-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 2rem;
+        }
+
+        .results-table th {
+            background: #edf2f7;
+            padding: 0.75rem;
+            text-align: left;
+            font-weight: 800;
+            color: #2d3748;
+            border-bottom: 2px solid #cbd5e0;
+            font-size: 0.875rem;
+            text-transform: uppercase;
+        }
+
+        .results-table td {
+            padding: 0.75rem;
+            border-bottom: 1px solid #e2e8f0;
+            font-size: 0.875rem;
+        }
+
+        .number-cell {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .totals-row {
+            background: #f7fafc !important;
+            font-weight: 800;
+        }
+
+        .totals-row td {
+            border-top: 3px solid #667eea;
+            padding-top: 1rem;
+        }
+
+        .shifts-list {
+            margin-top: 1.5rem;
+        }
+
+        .shift-item {
+            background: #f7fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 0.75rem;
+            border-left: 4px solid #667eea;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .shift-info {
+            font-weight: 600;
+            color: #2d3748;
+        }
+
+        .shift-employee {
+            color: #718096;
+            margin-left: 1rem;
+        }
+
+        .report-footer {
+            background: #f7fafc;
+            padding: 1.5rem;
+            text-align: center;
+            border-top: 2px solid #e2e8f0;
+            color: #718096;
+            font-size: 0.875rem;
+        }
+
+        .print-button {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            padding: 0.75rem 2rem;
+            border-radius: 8px;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 1rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 4px 15px rgba(102, 126, 234, 0.3);
+        }
+
+        .print-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        @media print {
+            body {
+                padding: 0;
+            }
+
+            .print-button {
+                display: none;
+            }
+
+            .report-container {
+                border: none;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 0.5rem;
+            }
+
+            .report-header {
+                padding: 1.5rem;
+            }
+
+            .report-header h1 {
+                font-size: 1.5rem;
+            }
+
+            .report-header h2 {
+                font-size: 0.9rem;
+            }
+
+            .report-body {
+                padding: 1rem;
+            }
+
+            .summary-grid {
+                grid-template-columns: 1fr;
+                gap: 0.75rem;
+            }
+
+            .summary-value {
+                font-size: 1.5rem;
+            }
+
+            .section-title {
+                font-size: 1.125rem;
+            }
+
+            .print-button {
+                font-size: 0.875rem;
+                padding: 0.625rem 1rem;
+                width: 100%;
+                margin-bottom: 0.5rem;
+            }
+
+            table {
+                font-size: 0.75rem;
+            }
+
+            .employee-card, .shift-card {
+                padding: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div style="text-align: center; margin-bottom: 1rem;">
+        <button onclick="window.print()" class="print-button">🖨️ Print / Save as PDF</button>
+        <button onclick="window.close()" class="print-button" style="background: linear-gradient(135deg, #718096 0%, #4a5568 100%);">✕ Close</button>
+    </div>
+
+    <div class="report-container">
+        <!-- Header -->
+        <div class="report-header">
+            <h1>{{ business_name }}</h1>
+            <h2>📊 Weekly Performance Report</h2>
+            <h2>{{ week_data.week_display }}</h2>
+        </div>
+
+        <!-- Body -->
+        <div class="report-body">
+            <!-- Summary Section -->
+            <div class="summary-section">
+                <h3 style="color: #2d3748; font-size: 1.125rem; font-weight: 800; margin-bottom: 1rem;">📈 Week Summary</h3>
+                <div class="summary-grid">
+                    <div class="summary-item">
+                        <div class="summary-label">Total Shifts</div>
+                        <div class="summary-value" style="color: #667eea;">{{ week_data.shift_count }}</div>
+                    </div>
+                    <div class="summary-item">
+                        <div class="summary-label">Employees</div>
+                        <div class="summary-value" style="color: #667eea;">{{ week_data.employees | length }}</div>
+                    </div>
+                    {% if week_data.week_calc %}
+                    <div class="summary-item">
+                        <div class="summary-label">Net P/L</div>
+                        <div class="summary-value {% if week_data.week_calc.net_pl >= 0 %}pl-positive{% else %}pl-negative{% endif %}">
+                            ${{ "%.2f"|format(week_data.week_calc.net_pl) }}
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                <div style="margin-top: 1.5rem; padding: 1rem; background: white; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <strong style="color: #2d3748;">📅 Period:</strong> 
+                    <span style="color: #718096;">{{ week_data.first_shift.shift_date }} to {{ week_data.last_shift.shift_date }}</span>
+                    <br>
+                    <strong style="color: #2d3748;">👥 Team:</strong> 
+                    <span style="color: #718096;">{{ week_data.employees | join(', ') }}</span>
+                </div>
+            </div>
+
+            {% if week_data.week_calc %}
+            <!-- P/L Breakdown -->
+            <div class="section-title">💰 Profit & Loss Breakdown</div>
+            
+            <table class="results-table">
+                <thead>
+                    <tr>
+                        <th>Category</th>
+                        <th style="text-align: right;">Week Start</th>
+                        <th style="text-align: right;">Week End</th>
+                        <th style="text-align: right;">Received +</th>
+                        <th style="text-align: right;">P/L</th>
+                        <th style="text-align: right;">%</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for asset in week_data.week_calc.assets %}
+                    <tr>
+                        <td style="font-weight: 700;">{{ asset.name }}</td>
+                        <td class="number-cell">{{ "%.2f"|format(asset.previous) }}</td>
+                        <td class="number-cell">{{ "%.2f"|format(asset.current) }}</td>
+                        <td class="number-cell" style="color: #ed8936;">{{ "%.2f"|format(asset.vendor) }}</td>
+                        <td class="number-cell {% if asset.is_profit %}pl-positive{% else %}pl-negative{% endif %}">
+                            {{ "%.2f"|format(asset.pl) }}
+                        </td>
+                        <td class="number-cell" style="color: #718096; font-size: 0.75rem;">
+                            {{ "%.1f"|format(asset.percentage) }}%
+                        </td>
+                    </tr>
+                    {% endfor %}
+                    
+                    <tr class="totals-row">
+                        <td style="font-weight: 900;">TOTALS</td>
+                        <td class="number-cell">{{ "%.2f"|format(week_data.week_calc.total_previous) }}</td>
+                        <td class="number-cell">{{ "%.2f"|format(week_data.week_calc.total_current) }}</td>
+                        <td class="number-cell" style="color: #ed8936;">{{ "%.2f"|format(week_data.week_calc.total_vendor) }}</td>
+                        <td class="number-cell {% if week_data.week_calc.total_pl >= 0 %}pl-positive{% else %}pl-negative{% endif %}">
+                            {{ "%.2f"|format(week_data.week_calc.total_pl) }}
+                        </td>
+                        <td class="number-cell"></td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <!-- Financial Summary -->
+            <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2rem;">
+                <div style="text-align: center; padding: 1rem; background: #f7fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <div style="color: #718096; font-size: 0.875rem; font-weight: 700;">Calculated P/L</div>
+                    <div style="font-size: 1.5rem; font-weight: 800; margin-top: 0.5rem; {% if week_data.week_calc.total_pl >= 0 %}color: #48bb78;{% else %}color: #f56565;{% endif %}">
+                        ${{ "%.2f"|format(week_data.week_calc.total_pl) }}
+                    </div>
+                </div>
+                
+                <div style="text-align: center; padding: 1rem; background: #f7fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <div style="color: #718096; font-size: 0.875rem; font-weight: 700;">Adjustments</div>
+                    <div style="font-size: 1.5rem; font-weight: 800; margin-top: 0.5rem; color: #ed8936;">
+                        -${{ "%.2f"|format(week_data.week_calc.transaction_error) }}
+                    </div>
+                </div>
+                
+                <div style="text-align: center; padding: 1rem; background: #f7fafc; border-radius: 8px; border: 1px solid #e2e8f0;">
+                    <div style="color: #718096; font-size: 0.875rem; font-weight: 700;">NET P/L</div>
+                    <div style="font-size: 1.5rem; font-weight: 800; margin-top: 0.5rem; {% if week_data.week_calc.net_pl >= 0 %}color: #48bb78;{% else %}color: #f56565;{% endif %}">
+                        ${{ "%.2f"|format(week_data.week_calc.net_pl) }}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Employee Performance -->
+            <div class="section-title">👥 Employee Performance</div>
+            
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1rem; margin-bottom: 2rem;">
+                {% for employee in week_data.employee_performance %}
+                <div style="text-align: center; padding: 1.5rem; background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%); border-radius: 12px; border: 2px solid {% if employee.total_pl >= 0 %}#48bb78{% else %}#f56565{% endif %};">
+                    <div style="font-size: 2rem; margin-bottom: 0.5rem;">👤</div>
+                    <div style="font-weight: 800; color: #2d3748; font-size: 1.125rem; margin-bottom: 0.5rem;">{{ employee.name }}</div>
+                    <div style="color: #718096; font-size: 0.875rem; font-weight: 600; margin-bottom: 0.5rem;">{{ employee.shift_count }} shifts this week</div>
+                    <div style="font-weight: 800; font-size: 1.25rem; margin-top: 0.5rem; {% if employee.total_pl >= 0 %}color: #48bb78;{% else %}color: #f56565;{% endif %}">
+                        ${{ "%.2f"|format(employee.total_pl) }}
+                    </div>
+                    <div style="color: #667eea; font-size: 0.875rem; font-weight: 600; margin-top: 0.25rem;">
+                        {{ "%.1f"|format(employee.percentage) }}% of weekly P/L
+                    </div>
+                    <div style="color: #718096; font-size: 0.8125rem; font-weight: 500; margin-top: 0.25rem;">
+                        Avg: ${{ "%.2f"|format(employee.avg_pl) }}/shift
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+
+            <!-- Shift-by-Shift Breakdown -->
+            <div class="section-title">📋 Shift-by-Shift Breakdown</div>
+            
+            <div style="background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%); border: 2px solid #cbd5e0; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+                {% for shift in week_data.shift_details %}
+                <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: white; border-radius: 8px; margin-bottom: 0.5rem; border-left: 4px solid {% if shift.pl >= 0 %}#48bb78{% else %}#f56565{% endif %};">
+                    <div>
+                        <strong style="color: #2d3748;">📅 {{ shift.date }}</strong>
+                        <span style="color: #718096; margin-left: 1rem;">👤 {{ shift.employee }}</span>
+                    </div>
+                    <div style="font-weight: 800; font-size: 1.125rem; {% if shift.pl >= 0 %}color: #48bb78;{% else %}color: #f56565;{% endif %}">
+                        {% if shift.pl != 0 %}${{ "%.2f"|format(shift.pl) }}{% else %}<span style="color: #cbd5e0;">Baseline</span>{% endif %}
+                    </div>
+                </div>
+                {% endfor %}
+                
+                <!-- Best/Worst Shift Highlights -->
+                {% if week_data.best_shift and week_data.worst_shift %}
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem; margin-top: 1.5rem;">
+                    <div style="padding: 1rem; background: linear-gradient(135deg, rgba(72, 187, 120, 0.1) 0%, rgba(72, 187, 120, 0.05) 100%); border-radius: 8px; border: 2px solid #48bb78;">
+                        <div style="color: #48bb78; font-weight: 700; margin-bottom: 0.5rem;">🏆 Best Shift</div>
+                        <div style="color: #2d3748; font-weight: 600;">{{ week_data.best_shift.date }} - {{ week_data.best_shift.employee }}</div>
+                        <div style="color: #48bb78; font-weight: 800; font-size: 1.25rem; margin-top: 0.25rem;">${{ "%.2f"|format(week_data.best_shift.pl) }}</div>
+                    </div>
+                    <div style="padding: 1rem; background: linear-gradient(135deg, rgba(245, 101, 101, 0.1) 0%, rgba(245, 101, 101, 0.05) 100%); border-radius: 8px; border: 2px solid #f56565;">
+                        <div style="color: #f56565; font-weight: 700; margin-bottom: 0.5rem;">⚠️ Worst Shift</div>
+                        <div style="color: #2d3748; font-weight: 600;">{{ week_data.worst_shift.date }} - {{ week_data.worst_shift.employee }}</div>
+                        <div style="color: #f56565; font-weight: 800; font-size: 1.25rem; margin-top: 0.25rem;">${{ "%.2f"|format(week_data.worst_shift.pl) }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Customer Activity -->
+            <div class="section-title">💰 Customer Activity</div>
+            
+            <div style="background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%); border: 2px solid #cbd5e0; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 1rem; margin-bottom: 1.5rem;">
+                    <div style="text-align: center; padding: 1rem; background: white; border-radius: 8px;">
+                        <div style="color: #718096; font-size: 0.875rem; font-weight: 700;">Unique Customers</div>
+                        <div style="font-size: 1.75rem; font-weight: 900; color: #667eea; margin-top: 0.5rem;">{{ week_data.customer_data.unique_customers }}</div>
+                    </div>
+                    <div style="text-align: center; padding: 1rem; background: white; border-radius: 8px;">
+                        <div style="color: #718096; font-size: 0.875rem; font-weight: 700;">Total Sales</div>
+                        <div style="font-size: 1.75rem; font-weight: 900; color: #667eea; margin-top: 0.5rem;">{{ week_data.customer_data.total_sales }}</div>
+                    </div>
+                    <div style="text-align: center; padding: 1rem; background: white; border-radius: 8px;">
+                        <div style="color: #718096; font-size: 0.875rem; font-weight: 700;">Total Amount</div>
+                        <div style="font-size: 1.75rem; font-weight: 900; color: #48bb78; margin-top: 0.5rem;">${{ "%.2f"|format(week_data.customer_data.total_amount) }}</div>
+                    </div>
+                    <div style="text-align: center; padding: 1rem; background: white; border-radius: 8px;">
+                        <div style="color: #718096; font-size: 0.875rem; font-weight: 700;">Avg Sale</div>
+                        <div style="font-size: 1.75rem; font-weight: 900; color: #667eea; margin-top: 0.5rem;">${{ "%.2f"|format(week_data.customer_data.avg_amount) }}</div>
+                    </div>
+                </div>
+                
+                {% if week_data.top_buyers %}
+                <div>
+                    <h4 style="color: #2d3748; font-weight: 700; margin-bottom: 0.75rem;">🌟 Top Buyers This Week</h4>
+                    {% for buyer in week_data.top_buyers %}
+                    <div style="display: flex; justify-content: space-between; align-items: center; padding: 0.75rem; background: white; border-radius: 8px; margin-bottom: 0.5rem;">
+                        <div>
+                            <strong style="color: #2d3748;">{{ buyer.customer_name }}</strong>
+                            <span style="color: #718096; margin-left: 0.5rem; font-size: 0.875rem;">({{ buyer.sale_count }} sales)</span>
+                        </div>
+                        <div style="font-weight: 800; color: #48bb78; font-size: 1.125rem;">${{ "%.2f"|format(buyer.total_purchased) }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+                {% endif %}
+            </div>
+
+            <!-- Asset Performance Ranking -->
+            <div class="section-title">📦 Category Performance Ranking</div>
+            
+            <div style="background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%); border: 2px solid #cbd5e0; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+                    {% for asset in week_data.asset_performance[:9] %}
+                    <div style="padding: 0.75rem; background: white; border-radius: 8px; border-left: 4px solid {% if asset.is_profit %}#48bb78{% else %}#f56565{% endif %};">
+                        <div style="font-weight: 700; color: #2d3748; margin-bottom: 0.25rem;">{{ asset.name }}</div>
+                        <div style="font-weight: 800; font-size: 1.125rem; {% if asset.is_profit %}color: #48bb78;{% else %}color: #f56565;{% endif %}">
+                            ${{ "%.2f"|format(asset.pl) }}
+                        </div>
+                        <div style="color: #718096; font-size: 0.8125rem;">{{ "%.1f"|format(asset.percentage) }}%</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+
+            <!-- Deliveries Received Summary -->
+            {% if week_data.week_calc and week_data.week_calc.total_vendor > 0 %}
+            <div class="section-title">🚚 Deliveries Received</div>
+            
+            <div style="background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 2px solid #fbbf24; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+                <div style="margin-bottom: 1rem;">
+                    <strong style="color: #92400e; font-size: 1.125rem;">Total Received:</strong>
+                    <span style="color: #b45309; font-size: 1.5rem; font-weight: 800; margin-left: 0.5rem;">${{ "%.2f"|format(week_data.week_calc.total_vendor) }}</span>
+                </div>
+                <div style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.75rem;">
+                    {% for asset in week_data.week_calc.assets %}
+                        {% if asset.vendor > 0 %}
+                        <div style="padding: 0.75rem; background: white; border-radius: 8px; border-left: 4px solid #fbbf24;">
+                            <div style="font-weight: 700; color: #2d3748; margin-bottom: 0.25rem;">{{ asset.name }}</div>
+                            <div style="font-weight: 800; font-size: 1.125rem; color: #b45309;">
+                                ${{ "%.2f"|format(asset.vendor) }}
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Day-of-Week Performance -->
+            {% if week_data.day_performance %}
+            <div class="section-title">📅 Day-of-Week Performance</div>
+            
+            <div style="background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%); border: 2px solid #cbd5e0; border-radius: 12px; padding: 1.5rem; margin-bottom: 2rem;">
+                <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 0.75rem;">
+                    {% for day_name in ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'] %}
+                        {% if day_name in week_data.day_performance %}
+                        {% set day = week_data.day_performance[day_name] %}
+                        <div style="text-align: center; padding: 1rem; background: white; border-radius: 8px;">
+                            <div style="color: #718096; font-size: 0.8125rem; font-weight: 700; margin-bottom: 0.5rem;">{{ day_name[:3] }}</div>
+                            <div style="font-weight: 800; font-size: 1.125rem; {% if day.avg_pl >= 0 %}color: #48bb78;{% else %}color: #f56565;{% endif %}">
+                                ${{ "%.2f"|format(day.avg_pl) }}
+                            </div>
+                            <div style="color: #718096; font-size: 0.75rem; margin-top: 0.25rem;">{{ day.shifts }} shifts</div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            <!-- Performance Metrics -->
+            <div style="margin-top: 2rem; padding: 1.5rem; background: linear-gradient(135deg, #f7fafc 0%, #edf2f7 100%); border-radius: 12px; border: 2px solid #cbd5e0;">
+                <h3 style="color: #2d3748; font-size: 1.125rem; font-weight: 800; margin-bottom: 1rem;">📊 Performance Metrics</h3>
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 1rem;">
+                    {% if week_data.week_calc %}
+                    <div>
+                        <strong style="color: #2d3748;">Average P/L per Shift:</strong>
+                        <span style="color: #718096; margin-left: 0.5rem;">${{ "%.2f"|format(week_data.week_calc.net_pl / week_data.shift_count) }}</span>
+                    </div>
+                    <div>
+                        <strong style="color: #2d3748;">Total Expected:</strong>
+                        <span style="color: #718096; margin-left: 0.5rem;">${{ "%.2f"|format(week_data.week_calc.total_expected) }}</span>
+                    </div>
+                    <div>
+                        <strong style="color: #2d3748;">Total Deliveries:</strong>
+                        <span style="color: #718096; margin-left: 0.5rem;">${{ "%.2f"|format(week_data.week_calc.total_vendor) }}</span>
+                    </div>
+                    <div>
+                        <strong style="color: #2d3748;">Error Rate:</strong>
+                        <span style="color: #718096; margin-left: 0.5rem;">{{ "%.2f"|format((week_data.week_calc.transaction_error / week_data.week_calc.total_expected * 100) if week_data.week_calc.total_expected > 0 else 0) }}%</span>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="report-footer">
+            <p><strong>{{ business_name }}</strong> - Weekly Performance Report</p>
+            <p>Generated on {{ now().strftime('%B %d, %Y at %I:%M %p') }}</p>
+            <p style="margin-top: 0.5rem; font-size: 0.75rem;">This report is confidential and intended for internal use only.</p>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,924 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customers - {{ business_name }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #e0f2f1 0%, #b2dfdb 50%, #80cbc4 100%);
+            min-height: 100vh;
+            padding: 1rem;
+            color: #37474f;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .header {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            padding: 2rem;
+            border-radius: 16px;
+            margin-bottom: 2rem;
+            box-shadow: 0 8px 30px rgba(0, 150, 136, 0.12);
+        }
+
+        .header h1 {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00897b 0%, #26a69a 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 0.5rem;
+        }
+
+        .header p {
+            color: #546e7a;
+            font-size: 0.875rem;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 0.75rem;
+            margin-bottom: 2rem;
+            flex-wrap: wrap;
+        }
+
+        .nav-btn {
+            background: rgba(255, 255, 255, 0.9);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            color: #546e7a;
+            padding: 0.75rem 1.25rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.3s;
+            box-shadow: 0 2px 10px rgba(0, 150, 136, 0.06);
+        }
+
+        .nav-btn:hover {
+            background: rgba(255, 255, 255, 1);
+            border-color: rgba(0, 150, 136, 0.3);
+            color: #00897b;
+            transform: translateY(-2px);
+        }
+
+        /* Date Filter Bar */
+        .date-filters {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 0.75rem;
+            align-items: center;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 10px rgba(0, 150, 136, 0.06);
+        }
+
+        .date-filter-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: #546e7a;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .date-filter-btn.active {
+            background: rgba(0, 150, 136, 0.15);
+            border-color: #00897b;
+            color: #00695c;
+        }
+
+        .date-filter-btn:hover {
+            border-color: #00897b;
+            color: #00897b;
+        }
+
+        .date-input {
+            padding: 0.5rem;
+            border-radius: 6px;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            background: white;
+            color: #37474f;
+            font-size: 0.875rem;
+        }
+
+        .apply-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #00897b 0%, #26a69a 100%);
+            color: white;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            font-size: 0.875rem;
+        }
+
+        .apply-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 150, 136, 0.3);
+        }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            padding: 1rem;
+            border-radius: 12px;
+            margin-bottom: 2rem;
+            display: flex;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+            box-shadow: 0 2px 10px rgba(0, 150, 136, 0.06);
+        }
+
+        .filter-tab {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: #546e7a;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 0.875rem;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .filter-tab.active {
+            background: rgba(0, 150, 136, 0.15);
+            border-color: #00897b;
+            color: #00695c;
+        }
+
+        .filter-tab:hover {
+            border-color: #00897b;
+            color: #00897b;
+        }
+
+        /* Customer List */
+        .customer-list {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.6);
+            border-radius: 12px;
+            overflow: hidden;
+            box-shadow: 0 2px 10px rgba(0, 150, 136, 0.06);
+        }
+
+        .customer-item {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            display: grid;
+            grid-template-columns: 2fr 1fr 1fr 1fr auto;
+            gap: 1rem;
+            align-items: center;
+            transition: all 0.3s;
+            cursor: pointer;
+        }
+
+        .customer-item:hover {
+            background: rgba(0, 150, 136, 0.05);
+        }
+
+        .customer-item.followup-needed {
+            background: rgba(245, 158, 11, 0.08);
+            border-left: 3px solid #f59e0b;
+        }
+
+        .customer-item.followup-repeat {
+            background: rgba(239, 68, 68, 0.12);
+            border-left: 3px solid #ef4444;
+        }
+
+        /* All Customers Table View */
+        .customers-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .customers-table thead {
+            background: linear-gradient(135deg, rgba(0, 150, 136, 0.15) 0%, rgba(0, 150, 136, 0.08) 100%);
+            position: sticky;
+            top: 0;
+            z-index: 10;
+        }
+
+        .customers-table th {
+            padding: 1.25rem 1rem;
+            text-align: left;
+            font-weight: 800;
+            color: #00695c;
+            font-size: 0.8rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            border-bottom: 3px solid rgba(0, 150, 136, 0.3);
+        }
+
+        .customers-table td {
+            padding: 1.25rem 1rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.05);
+            color: #37474f;
+            font-size: 0.9rem;
+        }
+
+        .customers-table tbody tr {
+            transition: all 0.3s;
+            cursor: pointer;
+            background: white;
+        }
+
+        .customers-table tbody tr:hover {
+            background: linear-gradient(90deg, rgba(0, 150, 136, 0.08) 0%, rgba(0, 150, 136, 0.03) 100%);
+            transform: translateX(4px);
+            box-shadow: -4px 0 0 0 #00897b;
+        }
+
+        .rank-cell {
+            font-weight: 800;
+            color: #00897b;
+            font-size: 1.1rem;
+            width: 80px;
+        }
+
+        .name-cell {
+            font-weight: 700;
+            color: #37474f;
+            font-size: 1rem;
+        }
+
+        .amount-cell {
+            font-family: 'Courier New', monospace;
+            font-weight: 700;
+            color: #00897b;
+            font-size: 1rem;
+        }
+
+        .customer-name {
+            font-weight: 700;
+            color: #37474f;
+            font-size: 1rem;
+        }
+
+        .segment-badge {
+            display: inline-block;
+            padding: 0.25rem 0.75rem;
+            border-radius: 6px;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            margin-left: 0.5rem;
+        }
+
+        .segment-vip {
+            background: rgba(16, 185, 129, 0.15);
+            color: #059669;
+            border: 1px solid #10b981;
+        }
+
+        .segment-regular {
+            background: rgba(6, 182, 212, 0.15);
+            color: #0891b2;
+            border: 1px solid #06b6d4;
+        }
+
+        .segment-at-risk {
+            background: rgba(245, 158, 11, 0.15);
+            color: #d97706;
+            border: 1px solid #f59e0b;
+        }
+
+        .segment-inactive {
+            background: rgba(100, 116, 139, 0.15);
+            color: #475569;
+            border: 1px solid #64748b;
+        }
+
+        .customer-info {
+            color: #546e7a;
+            font-size: 0.875rem;
+        }
+
+        .customer-amount {
+            color: #00897b;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+            font-size: 1rem;
+        }
+
+        .followup-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%);
+            color: white;
+            border: none;
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .followup-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(245, 158, 11, 0.4);
+        }
+
+        .delete-btn {
+            padding: 0.5rem 1rem;
+            border-radius: 6px;
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border: none;
+            font-weight: 700;
+            font-size: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s;
+            margin-left: 0.5rem;
+        }
+
+        .delete-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(239, 68, 68, 0.4);
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            max-width: 700px;
+            width: 90%;
+            max-height: 80vh;
+            overflow-y: auto;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid rgba(0, 150, 136, 0.2);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 800;
+            color: #00695c;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: #78909c;
+            font-size: 1.5rem;
+            cursor: pointer;
+            padding: 0.5rem;
+        }
+
+        .modal-close:hover {
+            color: #ef4444;
+        }
+
+        .modal-section {
+            margin-bottom: 1.5rem;
+        }
+
+        .modal-label {
+            color: #78909c;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .modal-value {
+            color: #37474f;
+            font-size: 1rem;
+            font-weight: 700;
+        }
+
+        .modal-input {
+            width: 100%;
+            padding: 0.75rem;
+            border-radius: 8px;
+            background: rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+            color: #37474f;
+            font-size: 1rem;
+            margin-top: 0.5rem;
+        }
+
+        .modal-input:focus {
+            outline: none;
+            border-color: #00897b;
+            background: white;
+        }
+
+        .modal-btn {
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            background: linear-gradient(135deg, #00897b 0%, #26a69a 100%);
+            color: white;
+            border: none;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            margin-top: 1rem;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 15px rgba(0, 150, 136, 0.4);
+        }
+
+        .sale-history-item {
+            padding: 0.75rem;
+            background: rgba(0, 150, 136, 0.05);
+            border-radius: 8px;
+            margin-bottom: 0.5rem;
+            border-left: 3px solid #00897b;
+        }
+
+        .sale-history-date {
+            color: #78909c;
+            font-size: 0.75rem;
+            font-weight: 600;
+        }
+
+        .sale-history-amount {
+            color: #00897b;
+            font-size: 1.125rem;
+            font-weight: 700;
+            font-family: 'Courier New', monospace;
+        }
+
+        .sale-history-method {
+            color: #546e7a;
+            font-size: 0.875rem;
+        }
+
+        /* Mobile Responsive */
+        @media (max-width: 768px) {
+            .customer-item {
+                grid-template-columns: 1fr;
+                gap: 0.5rem;
+            }
+
+            .nav-buttons {
+                grid-template-columns: repeat(2, 1fr);
+            }
+
+            .filter-tabs {
+                flex-direction: column;
+            }
+
+            /* Make table scrollable on mobile */
+            .customer-list {
+                overflow-x: auto;
+            }
+
+            .customers-table {
+                min-width: 800px;
+            }
+
+            .customers-table th,
+            .customers-table td {
+                padding: 0.75rem 0.5rem;
+                font-size: 0.75rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>👥 Customers</h1>
+            <p>Manage and track customer relationships</p>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/" class="nav-btn">🏠 Dashboard</a>
+            <a href="/entry" class="nav-btn">📝 New Entry</a>
+            <a href="/history" class="nav-btn">📋 History</a>
+            <a href="/customer-analytics" class="nav-btn">📈 Customer Analytics</a>
+            <a href="/admin/activity-logs" class="nav-btn">📋 Activity Logs</a>
+            {% if user_role == 'owner' %}
+            <a href="/analytics" class="nav-btn">📊 Analytics</a>
+            <a href="/money" class="nav-btn">💰 Money</a>
+            {% endif %}
+        </div>
+
+        <!-- Date Filters (only show for All Customers view) -->
+        {% if not filter_type or filter_type == '' %}
+        <div class="date-filters">
+            <a href="/customers?days=today" class="date-filter-btn {% if days_filter == 'today' %}active{% endif %}">Today</a>
+            <a href="/customers?days=7" class="date-filter-btn {% if days_filter == '7' %}active{% endif %}">7 Days</a>
+            <a href="/customers?days=14" class="date-filter-btn {% if days_filter == '14' %}active{% endif %}">14 Days</a>
+            <a href="/customers?days=30" class="date-filter-btn {% if days_filter == '30' %}active{% endif %}">30 Days</a>
+            <a href="/customers?days=all" class="date-filter-btn {% if days_filter == 'all' %}active{% endif %}">All Time</a>
+            <span style="color: #78909c; margin: 0 0.5rem;">|</span>
+            <input type="date" id="custom_start" value="{{ start_date }}" class="date-input">
+            <span style="color: #78909c;">to</span>
+            <input type="date" id="custom_end" value="{{ end_date }}" class="date-input">
+            <button onclick="applyCustomRange()" class="apply-btn">Apply</button>
+        </div>
+        {% endif %}
+
+        <!-- Filter Tabs -->
+        <div class="filter-tabs">
+            <a href="/customers" class="filter-tab {% if not filter_type %}active{% endif %}">All Customers</a>
+            <a href="/customers?filter=vip" class="filter-tab {% if filter_type == 'vip' %}active{% endif %}">🌟 VIP</a>
+            <a href="/customers?filter=regular" class="filter-tab {% if filter_type == 'regular' %}active{% endif %}">✅ Regular</a>
+            <a href="/customers?filter=at-risk" class="filter-tab {% if filter_type == 'at-risk' %}active{% endif %}">⚠️ At-Risk</a>
+            <a href="/customers?filter=inactive" class="filter-tab {% if filter_type == 'inactive' %}active{% endif %}">❌ Inactive</a>
+            <a href="/customers?filter=followup" class="filter-tab {% if filter_type == 'followup' %}active{% endif %}">📞 Need Follow-Up</a>
+        </div>
+
+        <!-- Customer List -->
+        {% if not filter_type %}
+        <!-- All Customers: Table View -->
+        <div class="customer-list">
+            <table class="customers-table">
+                <thead>
+                    <tr>
+                        <th>Rank</th>
+                        <th>Name</th>
+                        <th>Segment</th>
+                        <th>Total Sales</th>
+                        <th>Total Amount</th>
+                        <th>Avg Amount</th>
+                        <th>Last Sale</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for customer in customers %}
+                    <tr onclick="showCustomerDetails('{{ customer.name }}')">
+                        <td class="rank-cell">{{ loop.index }}</td>
+                        <td class="name-cell">{{ customer.name }}</td>
+                        <td>
+                            <span class="segment-badge segment-{{ customer.segment|lower }}">{{ customer.segment }}</span>
+                        </td>
+                        <td>{{ customer.total_sales }}</td>
+                        <td class="amount-cell">${{ "%.2f"|format(customer.total_amount) }}</td>
+                        <td class="amount-cell">${{ "%.2f"|format(customer.avg_amount) }}</td>
+                        <td>{{ customer.last_sale }}<br><small style="color: #78909c;">{{ customer.days_since_last }} days ago</small></td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <!-- Filtered Views: Card Layout with Follow-up -->
+        <div class="customer-list">
+            {% for customer in customers %}
+            <div class="customer-item {% if customer.needs_followup %}followup-needed{% endif %} {% if customer.followup_repeat %}followup-repeat{% endif %}" 
+                 onclick="showCustomerDetails('{{ customer.name }}')">
+                <div>
+                    <div class="customer-name">{{ customer.name }}</div>
+                    <span class="segment-badge segment-{{ customer.segment|lower }}">{{ customer.segment }}</span>
+                </div>
+                <div class="customer-info">
+                    Last: {{ customer.last_sale }}<br>
+                    <strong>{{ customer.days_since_last }} days ago</strong>
+                </div>
+                <div class="customer-amount">
+                    ${{ "%.2f"|format(customer.total_amount) }}
+                </div>
+                <div class="customer-info">
+                    {{ customer.total_sales }} sales
+                </div>
+                <div>
+                    {% if customer.needs_followup %}
+                    <button class="followup-btn" onclick="event.stopPropagation(); markFollowup('{{ customer.name }}')">
+                        Mark Followed Up
+                    </button>
+                    {% endif %}
+                    {% if filter_type in ['inactive', 'followup'] %}
+                    <button class="delete-btn" onclick="event.stopPropagation(); deleteCustomer('{{ customer.name }}')">
+                        Delete
+                    </button>
+                    {% endif %}
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        {% endif %}
+    </div>
+
+    <!-- Customer Details Modal -->
+    <div id="customerModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalCustomerName"></h2>
+                <button class="modal-close" onclick="closeModal()">&times;</button>
+            </div>
+            <div id="modalContent"></div>
+        </div>
+    </div>
+
+    <!-- Follow-up Note Modal -->
+    <div id="followupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Mark as Followed Up</h2>
+                <button class="modal-close" onclick="closeFollowupModal()">&times;</button>
+            </div>
+            <div class="modal-section">
+                <label class="modal-label">Customer: <span id="followupCustomerName"></span></label>
+            </div>
+            <div class="modal-section">
+                <label class="modal-label">Follow-up Note (optional)</label>
+                <textarea id="followupNote" class="modal-input" rows="4" placeholder="What did you discuss? Any promises made?"></textarea>
+            </div>
+            <button class="modal-btn" onclick="submitFollowup()">Save Follow-Up</button>
+        </div>
+    </div>
+
+    <!-- Delete Customer Modal -->
+    <div id="deleteModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" style="color: #ef4444;">⚠️ Delete Customer</h2>
+                <button class="modal-close" onclick="closeDeleteModal()">&times;</button>
+            </div>
+            <div class="modal-section">
+                <label class="modal-label">Customer: <span id="deleteCustomerName"></span></label>
+            </div>
+            <div class="modal-section">
+                <label class="modal-label">Reason for Deletion (Required)</label>
+                <textarea id="deleteReason" class="modal-input" rows="4" placeholder="e.g., No response, Requested removal, Duplicate account..." required></textarea>
+            </div>
+            <div class="modal-section">
+                <label class="modal-label">Your Name</label>
+                <input type="text" id="deleteEmployeeName" class="modal-input" placeholder="Enter your name" required>
+            </div>
+            <div style="background: rgba(239, 68, 68, 0.1); padding: 1rem; border-radius: 8px; border-left: 3px solid #ef4444; margin-bottom: 1rem;">
+                <p style="color: #ef4444; font-size: 0.875rem; font-weight: 600;">
+                    ⚠️ Warning: This action cannot be undone. All customer sales and history will be permanently deleted.
+                </p>
+            </div>
+            <button class="modal-btn" style="background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);" onclick="submitDelete()">Confirm Delete</button>
+        </div>
+    </div>
+
+    <script>
+        const customersData = {{ customers_json | safe }};
+        let currentFollowupCustomer = null;
+        let currentDeleteCustomer = null;
+
+        function applyCustomRange() {
+            const start = document.getElementById('custom_start').value;
+            const end = document.getElementById('custom_end').value;
+            if (start && end) {
+                window.location.href = `/customers?start_date=${start}&end_date=${end}`;
+            }
+        }
+
+        function showCustomerDetails(customerName) {
+            const customer = customersData.find(c => c.name === customerName);
+            if (!customer) return;
+
+            document.getElementById('modalCustomerName').textContent = customerName;
+            
+            let html = `
+                <div class="modal-section">
+                    <div class="modal-label">Segment</div>
+                    <span class="segment-badge segment-${customer.segment.toLowerCase()}">${customer.segment}</span>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="modal-section">
+                        <div class="modal-label">Total Sales</div>
+                        <div class="modal-value">${customer.total_sales} sales</div>
+                    </div>
+                    <div class="modal-section">
+                        <div class="modal-label">Total Amount</div>
+                        <div class="modal-value" style="color: #00897b;">$${customer.total_amount.toFixed(2)}</div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="modal-section">
+                        <div class="modal-label">Average Per Sale</div>
+                        <div class="modal-value">$${customer.avg_amount.toFixed(2)}</div>
+                    </div>
+                    <div class="modal-section">
+                        <div class="modal-label">Average Per Day</div>
+                        <div class="modal-value">$${customer.avg_per_day.toFixed(2)}</div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="modal-section">
+                        <div class="modal-label">First Sale</div>
+                        <div class="modal-value">${customer.first_sale}</div>
+                    </div>
+                    <div class="modal-section">
+                        <div class="modal-label">Last Sale</div>
+                        <div class="modal-value">${customer.last_sale}</div>
+                    </div>
+                </div>
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                    <div class="modal-section">
+                        <div class="modal-label">Days Since Last</div>
+                        <div class="modal-value">${customer.days_since_last} days ago</div>
+                    </div>
+                    <div class="modal-section">
+                        <div class="modal-label">Purchase Frequency</div>
+                        <div class="modal-value">${customer.days_per_week.toFixed(1)} days/week</div>
+                    </div>
+                </div>
+                <div class="modal-section">
+                    <div class="modal-label">Days Active</div>
+                    <div class="modal-value">${customer.unique_days_played} unique days</div>
+                </div>
+            `;
+
+            // Fetch sale history from API
+            fetch(`/api/customer/${encodeURIComponent(customerName)}/history`)
+                .then(response => response.json())
+                .then(data => {
+                    if (data.history && data.history.length > 0) {
+                        html += `
+                            <div class="modal-section" style="margin-top: 1.5rem;">
+                                <div class="modal-label">Sale History (${data.history.length} sales)</div>
+                                <div style="max-height: 300px; overflow-y: auto;">
+                                    ${data.history.map(h => `
+                                        <div class="sale-history-item">
+                                            <div class="sale-history-date">${h.sale_date} • ${h.payment_method || 'N/A'}</div>
+                                            <div class="sale-history-amount">$${h.amount.toFixed(2)}</div>
+                                            ${h.employee_name ? `<div class="sale-history-method">Employee: ${h.employee_name}</div>` : ''}
+                                        </div>
+                                    `).join('')}
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    if (customer.followup_history && customer.followup_history.length > 0) {
+                        html += `
+                            <div class="modal-section" style="margin-top: 1.5rem;">
+                                <div class="modal-label">Follow-Up History</div>
+                                ${customer.followup_history.map(f => `
+                                    <div style="padding: 0.75rem; background: rgba(0, 150, 136, 0.05); border-radius: 8px; margin-top: 0.5rem; border-left: 3px solid #00897b;">
+                                        <div style="color: #78909c; font-size: 0.75rem; font-weight: 600;">${f.followup_date}</div>
+                                        <div style="color: #37474f; font-size: 0.875rem; margin-top: 0.25rem;">${f.followup_note || 'No note'}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        `;
+                    }
+
+                    document.getElementById('modalContent').innerHTML = html;
+                })
+                .catch(error => {
+                    console.error('Error fetching history:', error);
+                    document.getElementById('modalContent').innerHTML = html;
+                });
+
+            document.getElementById('customerModal').classList.add('active');
+        }
+
+        function closeModal() {
+            document.getElementById('customerModal').classList.remove('active');
+        }
+
+        function markFollowup(customerName) {
+            currentFollowupCustomer = customerName;
+            document.getElementById('followupCustomerName').textContent = customerName;
+            document.getElementById('followupNote').value = '';
+            document.getElementById('followupModal').classList.add('active');
+        }
+
+        function closeFollowupModal() {
+            document.getElementById('followupModal').classList.remove('active');
+            currentFollowupCustomer = null;
+        }
+
+        function submitFollowup() {
+            const note = document.getElementById('followupNote').value;
+            
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/mark-followup';
+            
+            const customerInput = document.createElement('input');
+            customerInput.type = 'hidden';
+            customerInput.name = 'customer_name';
+            customerInput.value = currentFollowupCustomer;
+            form.appendChild(customerInput);
+            
+            const noteInput = document.createElement('input');
+            noteInput.type = 'hidden';
+            noteInput.name = 'note';
+            noteInput.value = note;
+            form.appendChild(noteInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        // Close modals on outside click
+        document.getElementById('customerModal').addEventListener('click', function(e) {
+            if (e.target === this) closeModal();
+        });
+
+        document.getElementById('followupModal').addEventListener('click', function(e) {
+            if (e.target === this) closeFollowupModal();
+        });
+
+        function deleteCustomer(customerName) {
+            currentDeleteCustomer = customerName;
+            document.getElementById('deleteCustomerName').textContent = customerName;
+            document.getElementById('deleteReason').value = '';
+            document.getElementById('deleteEmployeeName').value = '';
+            document.getElementById('deleteModal').classList.add('active');
+        }
+
+        function closeDeleteModal() {
+            document.getElementById('deleteModal').classList.remove('active');
+            currentDeleteCustomer = null;
+        }
+
+        function submitDelete() {
+            const reason = document.getElementById('deleteReason').value.trim();
+            const employeeName = document.getElementById('deleteEmployeeName').value.trim();
+            
+            if (!reason) {
+                alert('Please provide a reason for deletion');
+                return;
+            }
+            
+            if (!employeeName) {
+                alert('Please enter your name');
+                return;
+            }
+            
+            const form = document.createElement('form');
+            form.method = 'POST';
+            form.action = '/delete-customer';
+            
+            const customerInput = document.createElement('input');
+            customerInput.type = 'hidden';
+            customerInput.name = 'customer_name';
+            customerInput.value = currentDeleteCustomer;
+            form.appendChild(customerInput);
+            
+            const reasonInput = document.createElement('input');
+            reasonInput.type = 'hidden';
+            reasonInput.name = 'reason';
+            reasonInput.value = reason;
+            form.appendChild(reasonInput);
+            
+            const employeeInput = document.createElement('input');
+            employeeInput.type = 'hidden';
+            employeeInput.name = 'employee_name';
+            employeeInput.value = employeeName;
+            form.appendChild(employeeInput);
+            
+            document.body.appendChild(form);
+            form.submit();
+        }
+
+        document.getElementById('deleteModal').addEventListener('click', function(e) {
+            if (e.target === this) closeDeleteModal();
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+# Secrets
+.env
+
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+env/
+
+# Data: never commit the database, it contains real business records
+*.db
+*.db-journal
+*.sqlite
+*.sqlite3
+backups/
+*.bak
+
+# Logs
+logs/
+*.log
+error_log.json
+
+# Flask / tooling
+instance/
+.webassets-cache
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Editors / OS
+.vscode/
+.idea/
+*.swp
+.DS_Store
+Thumbs.db

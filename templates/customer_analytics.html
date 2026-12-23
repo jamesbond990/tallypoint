@@ -1,0 +1,632 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Customer Analytics - {{ business_name }}</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/analytics_theme.css') }}">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+            background: linear-gradient(135deg, #1e293b 0%, #334155 50%, #1e293b 100%);
+            min-height: 100vh;
+            padding: 1rem;
+            position: relative;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: 
+                radial-gradient(circle at 20% 30%, rgba(6, 182, 212, 0.05) 0%, transparent 50%),
+                radial-gradient(circle at 80% 70%, rgba(14, 165, 233, 0.05) 0%, transparent 50%);
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        .header {
+            background: rgba(30, 41, 59, 0.95);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 1.25rem 1.75rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+            margin-bottom: 1.5rem;
+            text-align: center;
+        }
+
+        .header h1 {
+            color: #e2e8f0;
+            font-size: 1.5rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+        }
+
+        .nav-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 0.75rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .nav-btn {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            color: #cbd5e1;
+            padding: 0.75rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            font-size: 0.875rem;
+        }
+
+        .nav-btn:hover {
+            transform: translateY(-1px);
+            border-color: rgba(6, 182, 212, 0.4);
+            box-shadow: 0 4px 12px rgba(6, 182, 212, 0.2);
+            color: #e2e8f0;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .stat-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 1.25rem;
+            border-radius: 10px;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 16px rgba(6, 182, 212, 0.15);
+            border-color: rgba(6, 182, 212, 0.3);
+        }
+
+        .stat-label {
+            color: #94a3b8;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            color: #e2e8f0;
+            font-size: 1.75rem;
+            font-weight: 800;
+            margin-top: 0.5rem;
+        }
+
+        .chart-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .chart-card {
+            background: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(71, 85, 105, 0.3);
+            padding: 1.25rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+
+        .chart-card:hover {
+            box-shadow: 0 4px 16px rgba(6, 182, 212, 0.15);
+            border-color: rgba(6, 182, 212, 0.3);
+        }
+
+        .chart-card h2 {
+            color: #e2e8f0;
+            font-size: 1.125rem;
+            font-weight: 700;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .customer-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .customer-table th {
+            background: rgba(51, 65, 85, 0.5);
+            padding: 0.625rem;
+            text-align: left;
+            font-weight: 700;
+            color: #cbd5e1;
+            border-bottom: 2px solid rgba(71, 85, 105, 0.5);
+            font-size: 0.8125rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .customer-table td {
+            padding: 0.625rem;
+            border-bottom: 1px solid rgba(71, 85, 105, 0.2);
+            font-size: 0.8125rem;
+            color: #cbd5e1;
+            font-weight: 500;
+        }
+
+        .number-cell {
+            text-align: right;
+            font-family: 'Courier New', monospace;
+            font-weight: 600;
+        }
+
+        .segment-badge {
+            padding: 0.25rem 0.625rem;
+            border-radius: 6px;
+            font-size: 0.6875rem;
+            font-weight: 700;
+            text-transform: uppercase;
+        }
+
+        @media (max-width: 768px) {
+            .chart-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📊 Customer Analytics</h1>
+        </div>
+
+        <div class="nav-buttons">
+            <a href="/" class="nav-btn">🏠 Dashboard</a>
+            <a href="/entry" class="nav-btn">📝 New Entry</a>
+            <a href="/customers" class="nav-btn">👥 Customers</a>
+            <a href="/admin/activity-logs" class="nav-btn">📋 Activity Logs</a>
+            {% if user_role == 'owner' %}
+            <a href="/analytics" class="nav-btn">📈 Analytics</a>
+            <a href="/money" class="nav-btn">💰 Money</a>
+            {% endif %}
+        </div>
+
+        <!-- Date Range Filters -->
+        <div style="background: rgba(30, 41, 59, 0.95); backdrop-filter: blur(20px); border: 1px solid rgba(148, 163, 184, 0.2); padding: 1rem; border-radius: 12px; margin-bottom: 2rem; display: flex; gap: 1rem; align-items: center; flex-wrap: wrap;">
+            <a href="/customer-analytics?days=today" style="padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; {% if days_filter == 'today' %}background: rgba(16, 185, 129, 0.3); color: #10b981; border: 1px solid #10b981;{% else %}background: rgba(15, 23, 42, 0.8); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.2);{% endif %}">Today</a>
+            <a href="/customer-analytics?days=7" style="padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; {% if days_filter == '7' %}background: rgba(16, 185, 129, 0.3); color: #10b981; border: 1px solid #10b981;{% else %}background: rgba(15, 23, 42, 0.8); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.2);{% endif %}">7 Days</a>
+            <a href="/customer-analytics?days=14" style="padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; {% if days_filter == '14' %}background: rgba(16, 185, 129, 0.3); color: #10b981; border: 1px solid #10b981;{% else %}background: rgba(15, 23, 42, 0.8); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.2);{% endif %}">14 Days</a>
+            <a href="/customer-analytics?days=30" style="padding: 0.5rem 1rem; border-radius: 6px; text-decoration: none; font-weight: 600; {% if days_filter == '30' %}background: rgba(16, 185, 129, 0.3); color: #10b981; border: 1px solid #10b981;{% else %}background: rgba(15, 23, 42, 0.8); color: #94a3b8; border: 1px solid rgba(148, 163, 184, 0.2);{% endif %}">30 Days</a>
+            <span style="color: #64748b; margin: 0 0.5rem;">|</span>
+            <input type="date" id="custom_start" value="{{ start_date }}" style="padding: 0.5rem; border-radius: 6px; border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(15, 23, 42, 0.8); color: #e2e8f0;">
+            <span style="color: #94a3b8;">to</span>
+            <input type="date" id="custom_end" value="{{ end_date }}" style="padding: 0.5rem; border-radius: 6px; border: 1px solid rgba(148, 163, 184, 0.3); background: rgba(15, 23, 42, 0.8); color: #e2e8f0;">
+            <button onclick="applyCustomRange()" style="padding: 0.5rem 1rem; border-radius: 6px; background: linear-gradient(135deg, #10b981 0%, #34d399 100%); color: #0f172a; border: none; font-weight: 700; cursor: pointer;">Apply</button>
+        </div>
+
+        <div class="stats-grid">
+            <a href="/customers" style="text-decoration: none;">
+                <div class="stat-card">
+                    <div class="stat-label">Total Customers</div>
+                    <div class="stat-value">{{ total_customers }}</div>
+                </div>
+            </a>
+            <a href="/customers?filter=regular" style="text-decoration: none;">
+                <div class="stat-card">
+                    <div class="stat-label">Regular Customers</div>
+                    <div class="stat-value" style="color: #06b6d4;">{{ segment_counts['Regular'] }}</div>
+                </div>
+            </a>
+            <a href="/customers?filter=vip" style="text-decoration: none;">
+                <div class="stat-card">
+                    <div class="stat-label">VIP Customers</div>
+                    <div class="stat-value" style="color: #10b981;">{{ vip_customers }}</div>
+                </div>
+            </a>
+            <a href="/customers?filter=at-risk" style="text-decoration: none;">
+                <div class="stat-card">
+                    <div class="stat-label">At-Risk Customers</div>
+                    <div class="stat-value" style="color: #f59e0b;">{{ at_risk_customers }}</div>
+                </div>
+            </a>
+            <a href="/customers?filter=inactive" style="text-decoration: none;">
+                <div class="stat-card">
+                    <div class="stat-label">Inactive Customers</div>
+                    <div class="stat-value" style="color: #ef4444;">{{ inactive_customers }}</div>
+                </div>
+            </a>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h2>📈 Unique Customers Over Time - {{ filter_label }}</h2>
+                <canvas id="timelineChart"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>🎯 Customer Segments</h2>
+                <canvas id="segmentChart"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-grid">
+            <div class="chart-card">
+                <h2>💳 Payment Method Preferences</h2>
+                <canvas id="paymentMethodChart" style="max-height: 300px;"></canvas>
+            </div>
+
+            <div class="chart-card">
+                <h2>💰 Average Sale by Segment</h2>
+                <canvas id="segmentAvgChart" style="max-height: 300px;"></canvas>
+            </div>
+        </div>
+
+        <div class="chart-card" style="margin-bottom: 1.5rem;">
+            <h2>🏆 Top 10 Buyers</h2>
+            <div style="overflow-x: auto;">
+                <table class="customer-table">
+                    <thead>
+                        <tr>
+                            <th>Rank</th>
+                            <th>Customer</th>
+                            <th>Segment</th>
+                            <th style="text-align: right;">Total Sales</th>
+                            <th style="text-align: right;">Total Amount</th>
+                            <th style="text-align: right;">Avg Amount</th>
+                            <th style="text-align: right;">Last Sale</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for customer in top_buyers %}
+                        <tr>
+                            <td style="font-weight: 700; color: #fbbf24;">{{ loop.index }}</td>
+                            <td style="font-weight: 700; color: #e2e8f0;">{{ customer.name }}</td>
+                            <td>
+                                <span class="segment-badge" style="background-color: {{ customer.segment_color }}; color: white;">
+                                    {{ customer.segment }}
+                                </span>
+                            </td>
+                            <td class="number-cell">{{ customer.total_sales }}</td>
+                            <td class="number-cell" style="color: #06b6d4;">${{ "%.2f"|format(customer.total_amount) }}</td>
+                            <td class="number-cell">${{ "%.2f"|format(customer.avg_amount) }}</td>
+                            <td class="number-cell" style="font-size: 0.75rem;">{{ customer.last_sale }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function applyCustomRange() {
+            const start = document.getElementById('custom_start').value;
+            const end = document.getElementById('custom_end').value;
+            if (start && end) {
+                window.location.href = `/customer-analytics?start_date=${start}&end_date=${end}`;
+            }
+        }
+
+        // Sale Timeline Chart
+        const timelineData = {{ timeline_data | tojson }};
+        const timelineCtx = document.getElementById('timelineChart').getContext('2d');
+        new Chart(timelineCtx, {
+            type: 'line',
+            data: {
+                labels: timelineData.map(d => d.sale_date),
+                datasets: [
+                    {
+                        label: 'Unique Customers',
+                        data: timelineData.map(d => d.unique_customers),
+                        borderColor: '#10b981',
+                        backgroundColor: 'rgba(16, 185, 129, 0.2)',
+                        tension: 0.4,
+                        fill: true,
+                        borderWidth: 3
+                    }
+                ]
+            },
+            options: {
+                responsive: true,
+                interaction: {
+                    mode: 'index',
+                    intersect: false
+                },
+                plugins: {
+                    legend: {
+                        labels: {
+                            color: '#cbd5e1',
+                            font: {
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                        padding: 12,
+                        borderColor: '#06b6d4',
+                        borderWidth: 2,
+                        titleColor: '#e2e8f0',
+                        bodyColor: '#cbd5e1'
+                    }
+                },
+                scales: {
+                    y: {
+                        type: 'linear',
+                        display: true,
+                        position: 'left',
+                        grid: {
+                            color: 'rgba(71, 85, 105, 0.2)'
+                        },
+                        ticks: {
+                            color: '#94a3b8',
+                            font: {
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    y1: {
+                        type: 'linear',
+                        display: true,
+                        position: 'right',
+                        grid: {
+                            drawOnChartArea: false
+                        },
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toFixed(0);
+                            },
+                            color: '#94a3b8',
+                            font: {
+                                weight: 'bold'
+                            }
+                        }
+                    },
+                    x: {
+                        grid: {
+                            display: false
+                        },
+                        ticks: {
+                            color: '#94a3b8',
+                            font: {
+                                weight: 'bold'
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Customer Segment Chart
+        const segmentCounts = {{ segment_counts | tojson }};
+        const segmentCtx = document.getElementById('segmentChart').getContext('2d');
+        new Chart(segmentCtx, {
+            type: 'doughnut',
+            data: {
+                labels: [
+                    `VIP (${segmentCounts.VIP})`,
+                    `Regular (${segmentCounts.Regular})`,
+                    `At-Risk (${segmentCounts['At-Risk']})`,
+                    `Inactive (${segmentCounts.Inactive})`
+                ],
+                datasets: [{
+                    data: [
+                        segmentCounts.VIP,
+                        segmentCounts.Regular,
+                        segmentCounts['At-Risk'],
+                        segmentCounts.Inactive
+                    ],
+                    backgroundColor: [
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(6, 182, 212, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(100, 116, 139, 0.8)'
+                    ],
+                    borderColor: [
+                        '#10b981',
+                        '#06b6d4',
+                        '#f59e0b',
+                        '#64748b'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#cbd5e1',
+                            font: {
+                                weight: 'bold'
+                            },
+                            padding: 15
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                        padding: 12,
+                        borderColor: '#06b6d4',
+                        borderWidth: 2,
+                        titleColor: '#e2e8f0',
+                        bodyColor: '#cbd5e1'
+                    }
+                }
+            }
+        });
+
+        // Payment Method Preferences Chart
+        const paymentMethodData = {{ payment_method_data | tojson }};
+        const paymentMethodCtx = document.getElementById('paymentMethodChart').getContext('2d');
+        new Chart(paymentMethodCtx, {
+            type: 'doughnut',
+            data: {
+                labels: paymentMethodData.map(p => `${p.method} (${p.count})`),
+                datasets: [{
+                    data: paymentMethodData.map(p => p.count),
+                    backgroundColor: [
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(6, 182, 212, 0.8)',
+                        'rgba(139, 92, 246, 0.8)',
+                        'rgba(236, 72, 153, 0.8)'
+                    ],
+                    borderColor: [
+                        '#f59e0b',
+                        '#06b6d4',
+                        '#8b5cf6',
+                        '#ec4899'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: {
+                responsive: true,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: {
+                            color: '#cbd5e1',
+                            font: {
+                                weight: 'bold'
+                            },
+                            padding: 15
+                        }
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                        padding: 12,
+                        borderColor: '#06b6d4',
+                        borderWidth: 2,
+                        titleColor: '#e2e8f0',
+                        bodyColor: '#cbd5e1',
+                        callbacks: {
+                            afterLabel: function(context) {
+                                const dataIndex = context.dataIndex;
+                                const totalAmount = paymentMethodData[dataIndex].total_amount;
+                                return `Total: $${totalAmount.toFixed(2)}`;
+                            }
+                        }
+                    }
+                }
+            }
+        });
+
+        // Average Sale by Segment Chart
+        const segmentAvgData = {{ segment_avg_sales | tojson }};
+        const segmentAvgCtx = document.getElementById('segmentAvgChart').getContext('2d');
+        new Chart(segmentAvgCtx, {
+            type: 'bar',
+            data: {
+                labels: ['VIP', 'Regular', 'At-Risk', 'Inactive'],
+                datasets: [{
+                    label: 'Average Sale',
+                    data: [
+                        segmentAvgData.VIP,
+                        segmentAvgData.Regular,
+                        segmentAvgData['At-Risk'],
+                        segmentAvgData.Inactive
+                    ],
+                    backgroundColor: [
+                        'rgba(16, 185, 129, 0.8)',
+                        'rgba(6, 182, 212, 0.8)',
+                        'rgba(245, 158, 11, 0.8)',
+                        'rgba(100, 116, 139, 0.8)'
+                    ],
+                    borderColor: [
+                        '#10b981',
+                        '#06b6d4',
+                        '#f59e0b',
+                        '#64748b'
+                    ],
+                    borderWidth: 2,
+                    borderRadius: 8
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        display: false
+                    },
+                    tooltip: {
+                        backgroundColor: 'rgba(30, 41, 59, 0.95)',
+                        padding: 12,
+                        borderColor: '#06b6d4',
+                        borderWidth: 2,
+                        titleColor: '#e2e8f0',
+                        bodyColor: '#cbd5e1',
+                        callbacks: {
+                            label: function(context) {
+                                return `Avg: $${context.parsed.y.toFixed(2)}`;
+                            }
+                        }
+                    }
+                },
+                scales: {
+                    y: {
+                        beginAtZero: true,
+                        ticks: {
+                            callback: function(value) {
+                                return '$' + value.toFixed(0);
+                            },
+                            color: '#94a3b8',
+                            font: {
+                                weight: 'bold'
+                            }
+                        },
+                        grid: {
+                            color: 'rgba(71, 85, 105, 0.2)'
+                        }
+                    },
+                    x: {
+                        ticks: {
+                            color: '#e2e8f0',
+                            font: {
+                                weight: 'bold'
+                            }
+                        },
+                        grid: {
+                            display: false
+                        }
+                    }
+                }
+            }
+        });
+    </script>
+</body>
+</html>
